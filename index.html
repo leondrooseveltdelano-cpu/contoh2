@@ -66,18 +66,33 @@
         .text-accent { color: var(--accent-color) !important; }
         .badge-accent { background-color: var(--accent-color); color: #fff; }
 
-        /* Hero Section */
+        /* Hero Section dengan Dukungan Background Gambar Kustom */
         .hero-section {
             background: linear-gradient(135deg, var(--primary-color) 0%, #0f172a 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             color: #fff;
             border-radius: 20px;
             padding: 3rem 2.2rem;
             position: relative;
             overflow: hidden;
         }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.45) 100%);
+            z-index: 1;
+            display: none;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
         .hero-badge {
-            background: rgba(255,255,255,0.14);
-            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.16);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.28);
             padding: 5px 14px;
             border-radius: 50px;
             font-size: 0.78rem;
@@ -202,8 +217,9 @@
     <!-- Main Container -->
     <main class="container my-4">
         <!-- Hero Banner -->
-        <section class="hero-section mb-4 shadow-sm">
-            <div class="row align-items-center">
+        <section class="hero-section mb-4 shadow-sm" id="heroSection">
+            <div class="hero-overlay" id="heroOverlay"></div>
+            <div class="row align-items-center hero-content">
                 <div class="col-lg-8">
                     <span class="hero-badge"><i class="bi bi-stars me-1"></i> Koleksi Pilihan 2026</span>
                     <h1 class="fw-extrabold display-6 mb-2" id="heroTitle">Gaya Minimalis, Kesan Maksimal</h1>
@@ -498,7 +514,9 @@
             announcement_text: 'SELAMAT DATANG DI TOKO FASHION KAMI!',
             announcement_speed: 22,
             hero_title: 'Gaya Minimalis, Kesan Maksimal',
-            hero_subtitle: 'Temukan pilihan busana kasual hingga formal dengan bahan premium.'
+            hero_subtitle: 'Temukan pilihan busana kasual hingga formal dengan bahan premium.',
+            hero_bg_url: '',
+            hero_overlay_opacity: 55
         };
         let allProducts = [];
         let paymentMethods = [];
@@ -525,7 +543,7 @@
             document.getElementById('mobileActionBar').classList.toggle('show');
         }
 
-        // LOAD PENGATURAN TOKO & TEMA
+        // LOAD PENGATURAN TOKO, TEMA & BACKGROUND HERO
         async function loadStoreSettings() {
             const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
             if (data) {
@@ -543,6 +561,24 @@
             document.getElementById('heroSubtitle').textContent = storeSettings.hero_subtitle;
             document.getElementById('marqueeText1').textContent = storeSettings.announcement_text + '   •   ';
             document.getElementById('marqueeText2').textContent = storeSettings.announcement_text + '   •   ';
+
+            // Terapkan Background Gambar Hero jika diatur di admin.html
+            const heroSection = document.getElementById('heroSection');
+            const heroOverlay = document.getElementById('heroOverlay');
+            const heroSubtitleEl = document.getElementById('heroSubtitle');
+            if (storeSettings.hero_bg_url && storeSettings.hero_bg_url.trim() !== '') {
+                heroSection.style.backgroundImage = `url('${storeSettings.hero_bg_url.trim()}')`;
+                const opacityVal = Math.min(95, Math.max(0, Number(storeSettings.hero_overlay_opacity ?? 55))) / 100;
+                heroOverlay.style.display = 'block';
+                heroOverlay.style.background = `linear-gradient(135deg, rgba(15, 23, 42, ${opacityVal}) 0%, rgba(15, 23, 42, ${Math.max(0.2, opacityVal - 0.15)}) 100%)`;
+                heroSubtitleEl.classList.remove('text-white-50');
+                heroSubtitleEl.classList.add('text-white');
+            } else {
+                heroSection.style.backgroundImage = '';
+                heroOverlay.style.display = 'none';
+                heroSubtitleEl.classList.remove('text-white');
+                heroSubtitleEl.classList.add('text-white-50');
+            }
 
             const logoBox = document.getElementById('navLogoContainer');
             if (storeSettings.logo_url) {
@@ -565,10 +601,10 @@
         }
 
         function renderCategories() {
-            const cats = ['Semua', ...new Set(allProducts.map(p => p.category).filter(Boolean))];
+            const cats = ['Semua', ...new Set(allProducts.map(p => (p.category || '').trim()).filter(Boolean))];
             const container = document.getElementById('categoryButtons');
             container.innerHTML = cats.map(c => `
-                <button class="btn btn-sm ${c === activeCategory ? 'btn-dark active' : 'btn-outline-dark'}" onclick="setCategory('${c}', this)">${c}</button>
+                <button class="btn btn-sm ${c === activeCategory ? 'btn-dark active' : 'btn-outline-dark'}" onclick="setCategory('${c.replace(/'/g, "\\'")}', this)">${c}</button>
             `).join('');
         }
 
@@ -589,7 +625,7 @@
             const sortBy = document.getElementById('sortSelect').value;
 
             let filtered = allProducts.filter(p => {
-                const matchCat = activeCategory === 'Semua' || p.category === activeCategory;
+                const matchCat = activeCategory === 'Semua' || (p.category || '').trim().toLowerCase() === activeCategory.toLowerCase();
                 const matchQ = p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
                 const matchStock = !stockOnly || p.stock > 0;
                 return matchCat && matchQ && matchStock;

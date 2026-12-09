@@ -48,6 +48,34 @@
             background: var(--accent-color);
             color: #fff;
         }
+        .sidebar-submenu {
+            padding-left: 0.75rem;
+            margin-bottom: 6px;
+            border-left: 2px solid rgba(255, 255, 255, 0.16);
+            margin-left: 1.1rem;
+        }
+        .sidebar-sublink {
+            color: #94a3b8;
+            font-size: 0.82rem;
+            padding: 6px 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-decoration: none;
+            margin-bottom: 2px;
+            transition: all 0.15s ease;
+        }
+        .sidebar-sublink:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .sidebar-sublink.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.18);
+            font-weight: 600;
+        }
         .main-content {
             flex-grow: 1;
             min-width: 0;
@@ -63,6 +91,31 @@
             z-index: 1030;
         }
 
+        /* Hero Background Live Preview Box */
+        .hero-bg-preview {
+            height: 150px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1f2937 0%, #0f172a 100%);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            color: #fff;
+        }
+        .hero-bg-preview-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 1;
+        }
+        .hero-bg-preview-content {
+            position: relative;
+            z-index: 2;
+        }
+
         /* Mobile Responsive Fix: Sidebar tidak menutupi form */
         @media (max-width: 991.98px) {
             .sidebar {
@@ -72,6 +125,7 @@
                 left: 0;
                 transform: translateX(-100%);
                 margin-left: 0 !important;
+                overflow-y: auto;
             }
             .sidebar.mobile-open {
                 transform: translateX(0);
@@ -137,7 +191,19 @@
 
             <nav class="nav flex-column flex-grow-1">
                 <a class="nav-link active" onclick="switchPanel('orders', this)"><i class="bi bi-receipt"></i> Pesanan Masuk</a>
-                <a class="nav-link" onclick="switchPanel('products', this)"><i class="bi bi-bag"></i> Kelola Produk</a>
+
+                <!-- Menu Kelola Produk + Submenu Kategori Dinamis -->
+                <a class="nav-link d-flex justify-content-between align-items-center" id="navProductsMain" onclick="openProductCategoryFromMenu('Semua')">
+                    <span><i class="bi bi-bag me-2"></i> Kelola Produk</span>
+                    <i class="bi bi-chevron-down small"></i>
+                </a>
+                <div class="sidebar-submenu" id="sidebarProductCategories">
+                    <a class="sidebar-sublink active" onclick="openProductCategoryFromMenu('Semua')">
+                        <span>• Semua Produk</span>
+                        <span class="badge bg-secondary rounded-pill" style="font-size:0.68rem;">0</span>
+                    </a>
+                </div>
+
                 <a class="nav-link" onclick="switchPanel('payments', this)"><i class="bi bi-credit-card"></i> Pembayaran & Promo</a>
                 <a class="nav-link" onclick="switchPanel('appearance', this)"><i class="bi bi-palette"></i> Tema & Konten Web</a>
                 <a class="nav-link d-none" id="ownerMenuLink" onclick="switchPanel('customers', this)"><i class="bi bi-people-fill"></i> Akun Pelanggan (Owner)</a>
@@ -202,7 +268,8 @@
                                     <div class="row g-2 mb-2">
                                         <div class="col-6">
                                             <label class="form-label small fw-bold">Kategori *</label>
-                                            <input type="text" id="prodCategory" class="form-control form-control-sm" placeholder="Atasan, Dress..." required>
+                                            <input type="text" id="prodCategory" list="categoryDatalist" class="form-control form-control-sm" placeholder="Sepatu, Atasan..." required>
+                                            <datalist id="categoryDatalist"></datalist>
                                         </div>
                                         <div class="col-6">
                                             <label class="form-label small fw-bold">Harga (Rp) *</label>
@@ -241,7 +308,10 @@
                         </div>
                         <div class="col-lg-8">
                             <div class="card border-0 shadow-sm rounded-4 p-3">
-                                <h6 class="fw-bold mb-3">Katalog Produk</h6>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                    <h6 class="fw-bold mb-0">Katalog Produk <span class="badge bg-dark ms-1" id="activeCategoryBadge">Semua</span></h6>
+                                    <div class="d-flex flex-wrap gap-1" id="catalogCategoryPills"></div>
+                                </div>
                                 <div class="table-responsive">
                                     <table class="table table-hover align-middle small">
                                         <thead class="table-light">
@@ -327,10 +397,10 @@
                     </div>
                 </div>
 
-                <!-- PANEL 4: TEMA & KONTEN WEBSITE -->
+                <!-- PANEL 4: TEMA, KONTEN & BACKGROUND HERO -->
                 <div id="panel-appearance" class="admin-panel d-none">
                     <div class="card border-0 shadow-sm rounded-4 p-4">
-                        <h6 class="fw-bold mb-3">Pengaturan Tampilan, Logo & Teks Website</h6>
+                        <h6 class="fw-bold mb-3">Pengaturan Tampilan, Logo, Background Banner & Teks Website</h6>
                         <form onsubmit="saveStoreSettings(event)" class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Nama Toko</label>
@@ -351,7 +421,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small fw-bold">Warna Utama (Navbar & Marquee)</label>
-                                <input type="color" id="setPrimaryColor" class="form-control form-control-color w-100">
+                                <input type="color" id="setPrimaryColor" class="form-control form-control-color w-100" oninput="updateHeroPreview()">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small fw-bold">Warna Aksen (Tombol & Harga)</label>
@@ -365,16 +435,49 @@
                                 <label class="form-label small fw-bold">Teks Pengumuman Berjalan (Infinity Banner)</label>
                                 <input type="text" id="setAnnouncement" class="form-control form-control-sm">
                             </div>
+
+                            <hr class="my-2">
+                            <div class="col-12">
+                                <h6 class="fw-bold mb-1"><i class="bi bi-image me-1"></i> Banner Utama (Teks & Background Belakang)</h6>
+                                <small class="text-muted">Atur judul, subjudul, dan gambar latar belakang di belakang area banner hero utama toko.</small>
+                            </div>
+
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Judul Utama Banner Hero</label>
-                                <input type="text" id="setHeroTitle" class="form-control form-control-sm">
+                                <input type="text" id="setHeroTitle" class="form-control form-control-sm" oninput="updateHeroPreview()">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Subjudul Banner Hero</label>
-                                <input type="text" id="setHeroSubtitle" class="form-control form-control-sm">
+                                <input type="text" id="setHeroSubtitle" class="form-control form-control-sm" oninput="updateHeroPreview()">
                             </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Upload Gambar Background Banner</label>
+                                <input type="file" id="setHeroBgFile" class="form-control form-control-sm mb-2" accept="image/*" onchange="previewHeroBgFile(event)">
+                                <label class="form-label small fw-bold">Atau Tempel URL Gambar Background</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="url" id="setHeroBgUrl" class="form-control" placeholder="https://..." oninput="updateHeroPreview()">
+                                    <button type="button" class="btn btn-outline-danger" onclick="clearHeroBg()" title="Hapus Gambar Background">Hapus BG</button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label class="form-label small fw-bold mb-1">Kegelapan Lapisan Overlay (Agar Teks Terbaca): <span id="overlayOpacityVal">55</span>%</label>
+                                </div>
+                                <input type="range" class="form-range mb-2" id="setHeroOverlayOpacity" min="0" max="90" value="55" oninput="document.getElementById('overlayOpacityVal').textContent = this.value; updateHeroPreview();">
+                                <div class="hero-bg-preview" id="heroBgPreviewBox">
+                                    <div class="hero-bg-preview-overlay" id="heroBgPreviewOverlay"></div>
+                                    <div class="hero-bg-preview-content">
+                                        <span class="badge bg-light text-dark mb-1" style="font-size:0.65rem;">Preview Banner</span>
+                                        <div class="fw-bold" id="previewHeroTitleText">Gaya Minimalis, Kesan Maksimal</div>
+                                        <div class="small text-white-50 text-truncate" style="max-width:340px;" id="previewHeroSubText">Temukan pilihan busana kasual hingga formal...</div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="col-12">
-                                <button type="submit" class="btn btn-dark px-4">Simpan Semua Pengaturan</button>
+                                <button type="submit" class="btn btn-dark px-4" id="btnSaveSettings">Simpan Semua Pengaturan</button>
                             </div>
                         </form>
                     </div>
@@ -420,6 +523,8 @@
         let staffProfile = null;
         let allCustomers = [];
         let adminProducts = [];
+        let selectedAdminCategory = 'Semua';
+        let tempHeroPreviewObjectUrl = '';
 
         const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 
@@ -503,7 +608,7 @@
             document.getElementById('panel-' + panelName).classList.remove('d-none');
             document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
             if (el) el.classList.add('active');
-            document.getElementById('currentPanelTitle').textContent = el ? el.textContent.trim() : 'Dashboard';
+            document.getElementById('currentPanelTitle').textContent = panelName === 'products' ? 'Kelola Produk' : (el ? el.textContent.trim() : 'Dashboard');
             closeMobileSidebarIfNeeded();
         }
 
@@ -575,12 +680,101 @@
             await loadAdminOrders();
         }
 
-        // 2. KELOLA PRODUK
+        // 2. KELOLA PRODUK & SUBMENU KATEGORI DINAMIS
         async function loadAdminProducts() {
             const { data } = await sb.from('products').select('*').order('created_at', { ascending: false });
             adminProducts = data || [];
+            renderAdminCategoryMenus();
+            renderAdminProductsTable();
+        }
+
+        function getUniqueProductCategories() {
+            const map = new Map();
+            adminProducts.forEach(p => {
+                const raw = (p.category || '').trim();
+                if (!raw) return;
+                const key = raw.toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, { name: raw, count: 1 });
+                } else {
+                    map.get(key).count += 1;
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function renderAdminCategoryMenus() {
+            const categories = getUniqueProductCategories();
+
+            if (selectedAdminCategory !== 'Semua' && !categories.some(c => c.name.toLowerCase() === selectedAdminCategory.toLowerCase())) {
+                selectedAdminCategory = 'Semua';
+            }
+
+            const sidebarSub = document.getElementById('sidebarProductCategories');
+            const isAllActive = selectedAdminCategory === 'Semua';
+            let subHtml = `
+                <a class="sidebar-sublink ${isAllActive ? 'active' : ''}" onclick="openProductCategoryFromMenu('Semua')">
+                    <span>• Semua Produk</span>
+                    <span class="badge bg-secondary rounded-pill" style="font-size:0.68rem;">${adminProducts.length}</span>
+                </a>
+            `;
+            subHtml += categories.map(c => {
+                const active = selectedAdminCategory.toLowerCase() === c.name.toLowerCase();
+                const safeCat = c.name.replace(/'/g, "\\'");
+                return `
+                    <a class="sidebar-sublink ${active ? 'active' : ''}" onclick="openProductCategoryFromMenu('${safeCat}')">
+                        <span>• ${c.name}</span>
+                        <span class="badge bg-secondary rounded-pill" style="font-size:0.68rem;">${c.count}</span>
+                    </a>
+                `;
+            }).join('');
+            sidebarSub.innerHTML = subHtml;
+
+            const datalist = document.getElementById('categoryDatalist');
+            if (datalist) {
+                datalist.innerHTML = categories.map(c => `<option value="${c.name}">`).join('');
+            }
+
+            const pills = document.getElementById('catalogCategoryPills');
+            if (pills) {
+                let pillsHtml = `<button type="button" class="btn btn-sm py-0 px-2 ${isAllActive ? 'btn-dark' : 'btn-outline-secondary'}" onclick="selectProductCategoryFilter('Semua')">Semua (${adminProducts.length})</button>`;
+                pillsHtml += categories.map(c => {
+                    const active = selectedAdminCategory.toLowerCase() === c.name.toLowerCase();
+                    const safeCat = c.name.replace(/'/g, "\\'");
+                    return `<button type="button" class="btn btn-sm py-0 px-2 ${active ? 'btn-dark' : 'btn-outline-secondary'}" onclick="selectProductCategoryFilter('${safeCat}')">${c.name} (${c.count})</button>`;
+                }).join('');
+                pills.innerHTML = pillsHtml;
+            }
+        }
+
+        function openProductCategoryFromMenu(catName) {
+            const mainLink = document.getElementById('navProductsMain');
+            switchPanel('products', mainLink);
+            selectProductCategoryFilter(catName);
+        }
+
+        function selectProductCategoryFilter(catName) {
+            selectedAdminCategory = catName;
+            document.getElementById('activeCategoryBadge').textContent = catName;
+            if (!document.getElementById('editProdId').value) {
+                document.getElementById('prodCategory').value = catName === 'Semua' ? '' : catName;
+            }
+            renderAdminCategoryMenus();
+            renderAdminProductsTable();
+        }
+
+        function renderAdminProductsTable() {
             const tbody = document.getElementById('adminProductsTable');
-            tbody.innerHTML = adminProducts.map(p => `
+            const filtered = selectedAdminCategory === 'Semua'
+                ? adminProducts
+                : adminProducts.filter(p => (p.category || '').trim().toLowerCase() === selectedAdminCategory.toLowerCase());
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Belum ada produk pada kategori <strong>${selectedAdminCategory}</strong>.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => `
                 <tr>
                     <td>
                         <div class="d-flex align-items-center gap-2">
@@ -591,7 +785,7 @@
                             </div>
                         </div>
                     </td>
-                    <td>${p.category}</td>
+                    <td><span class="badge bg-light text-dark border">${p.category}</span></td>
                     <td class="fw-bold">${formatRp(p.price)}</td>
                     <td>${p.stock}</td>
                     <td>
@@ -636,7 +830,7 @@
 
                 resetProdForm();
                 await loadAdminProducts();
-                alert('Produk berhasil disimpan!');
+                alert('Produk berhasil disimpan! Kategori "' + payload.category + '" otomatis tersedia di menu Kelola Produk.');
             } catch (err) {
                 alert('Gagal menyimpan produk: ' + err.message);
             } finally {
@@ -663,7 +857,7 @@
             document.getElementById('prodFormTitle').textContent = 'Tambah Produk Baru';
             document.getElementById('editProdId').value = '';
             document.getElementById('prodName').value = '';
-            document.getElementById('prodCategory').value = '';
+            document.getElementById('prodCategory').value = selectedAdminCategory === 'Semua' ? '' : selectedAdminCategory;
             document.getElementById('prodPrice').value = '';
             document.getElementById('prodStock').value = '';
             document.getElementById('prodSizes').value = 'S, M, L, XL';
@@ -747,7 +941,7 @@
             await loadAdminPaymentsAndPromos();
         }
 
-        // 4. TEMA, LOGO OTOMATIS & KONTEN WEB
+        // 4. TEMA, LOGO OTOMATIS, BACKGROUND HERO & KONTEN WEB
         async function loadSettingsForm() {
             const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
             if (!data) return;
@@ -761,6 +955,54 @@
             document.getElementById('setAnnouncement').value = data.announcement_text || '';
             document.getElementById('setHeroTitle').value = data.hero_title || '';
             document.getElementById('setHeroSubtitle').value = data.hero_subtitle || '';
+            document.getElementById('setHeroBgUrl').value = data.hero_bg_url || '';
+            const op = data.hero_overlay_opacity ?? 55;
+            document.getElementById('setHeroOverlayOpacity').value = op;
+            document.getElementById('overlayOpacityVal').textContent = op;
+            updateHeroPreview();
+        }
+
+        function previewHeroBgFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (tempHeroPreviewObjectUrl) URL.revokeObjectURL(tempHeroPreviewObjectUrl);
+            tempHeroPreviewObjectUrl = URL.createObjectURL(file);
+            updateHeroPreview();
+        }
+
+        function clearHeroBg() {
+            document.getElementById('setHeroBgUrl').value = '';
+            document.getElementById('setHeroBgFile').value = '';
+            if (tempHeroPreviewObjectUrl) {
+                URL.revokeObjectURL(tempHeroPreviewObjectUrl);
+                tempHeroPreviewObjectUrl = '';
+            }
+            updateHeroPreview();
+        }
+
+        function updateHeroPreview() {
+            const box = document.getElementById('heroBgPreviewBox');
+            const overlay = document.getElementById('heroBgPreviewOverlay');
+            const titleEl = document.getElementById('previewHeroTitleText');
+            const subEl = document.getElementById('previewHeroSubText');
+
+            const titleVal = document.getElementById('setHeroTitle').value.trim() || 'Gaya Minimalis, Kesan Maksimal';
+            const subVal = document.getElementById('setHeroSubtitle').value.trim() || 'Temukan pilihan busana kasual hingga formal...';
+            const primaryCol = document.getElementById('setPrimaryColor').value || '#1f2937';
+            const bgUrl = tempHeroPreviewObjectUrl || document.getElementById('setHeroBgUrl').value.trim();
+            const op = Number(document.getElementById('setHeroOverlayOpacity').value || 55) / 100;
+
+            titleEl.textContent = titleVal;
+            subEl.textContent = subVal;
+
+            if (bgUrl) {
+                box.style.backgroundImage = `url('${bgUrl}')`;
+                overlay.style.display = 'block';
+                overlay.style.background = `rgba(15, 23, 42, ${op})`;
+            } else {
+                box.style.backgroundImage = `linear-gradient(135deg, ${primaryCol} 0%, #0f172a 100%)`;
+                overlay.style.display = 'none';
+            }
         }
 
         function extractColorFromLogo(event) {
@@ -790,12 +1032,23 @@
 
         async function saveStoreSettings(e) {
             e.preventDefault();
+            const btn = document.getElementById('btnSaveSettings');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
             try {
                 let logoUrl = document.getElementById('setLogoUrl').value;
                 const logoFile = document.getElementById('setLogoFile');
                 if (logoFile.files.length > 0) {
                     logoUrl = await uploadAsset(logoFile.files[0], 'logo');
                 }
+
+                let heroBgUrl = document.getElementById('setHeroBgUrl').value.trim();
+                const heroBgFile = document.getElementById('setHeroBgFile');
+                if (heroBgFile.files.length > 0) {
+                    heroBgUrl = await uploadAsset(heroBgFile.files[0], 'hero');
+                    document.getElementById('setHeroBgUrl').value = heroBgUrl;
+                }
+
                 const payload = {
                     store_name: document.getElementById('setStoreName').value.trim(),
                     store_tagline: document.getElementById('setStoreTagline').value.trim(),
@@ -807,13 +1060,25 @@
                     announcement_text: document.getElementById('setAnnouncement').value.trim(),
                     hero_title: document.getElementById('setHeroTitle').value.trim(),
                     hero_subtitle: document.getElementById('setHeroSubtitle').value.trim(),
+                    hero_bg_url: heroBgUrl,
+                    hero_overlay_opacity: Number(document.getElementById('setHeroOverlayOpacity').value ?? 55),
                     updated_at: new Date().toISOString()
                 };
+
                 const { error } = await sb.from('store_settings').update(payload).eq('id', 1);
-                if (error) throw error;
-                alert('Pengaturan tampilan & konten website berhasil disimpan!');
+                if (error) {
+                    // Fallback jika kolom hero_bg_url belum ditambahkan ke tabel store_settings
+                    if (error.message && error.message.includes('hero_bg_url')) {
+                        throw new Error('Kolom hero_bg_url belum ada di tabel store_settings. Jalankan SQL ALTER TABLE pada file setup.sql di Supabase SQL Editor.');
+                    }
+                    throw error;
+                }
+                alert('Pengaturan tampilan, background banner & konten website berhasil disimpan!');
             } catch (err) {
                 alert('Gagal menyimpan pengaturan: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Simpan Semua Pengaturan';
             }
         }
 
@@ -863,9 +1128,7 @@
             if (error) {
                 return alert('Gagal mereset password: ' + error.message);
             }
-            alert(`Password berhasil direset!
-Password sementara baru: ${tempPass}
-Pelanggan akan diminta membuat password baru saat login berikutnya.`);
+            alert(`Password berhasil direset!\nPassword sementara baru: ${tempPass}\nPelanggan akan diminta membuat password baru saat login berikutnya.`);
             await loadCustomersForOwner();
         }
     </script>
