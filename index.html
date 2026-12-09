@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FASHIONKU - Fashion Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--orange:#EE4D2D;--orange2:#FF7337;--bg:#F5F5F5;--dark:#222;--grey:#757575;--yellow:#FFC107;--green:#00B140}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--dark)}
+  a{text-decoration:none;color:inherit}
+
+  /* HEADER SHOPEE STYLE */
+  .topbar{background:var(--orange);color:#fff;font-size:12px;padding:7px 0}
+  .topbar-inner{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between}
+  .topbar-inner span{margin-right:14px;cursor:pointer}
+  header{background:var(--orange);padding:12px 0 18px;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .header-inner{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;gap:18px;align-items:center}
+  .logo{color:#fff;font-size:30px;font-weight:900;letter-spacing:-1px;white-space:nowrap;cursor:pointer}
+  .logo span{font-size:14px;background:#fff;color:var(--orange);padding:2px 7px;border-radius:6px;margin-left:4px;vertical-align:middle}
+  .search-box{flex:1;background:#fff;border-radius:4px;display:flex;align-items:center;padding:4px 4px 4px 14px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  .search-box input{flex:1;border:none;outline:none;padding:10px 8px;font-size:14px;font-family:inherit}
+  .search-box button{background:var(--orange);color:#fff;border:none;padding:10px 22px;border-radius:4px;font-weight:800;cursor:pointer}
+  .header-icons{display:flex;gap:18px;color:#fff;font-size:22px;align-items:center}
+  .header-icons div{cursor:pointer;position:relative;text-align:center}
+  .header-icons small{display:block;font-size:11px;font-weight:700}
+  .cart-count{position:absolute;top:-8px;right:-2px;background:#fff;color:var(--orange);font-size:11px;font-weight:900;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .hot-search{max-width:1200px;margin:8px auto 0;padding:0 16px;display:flex;gap:12px;color:#fff;font-size:12px;flex-wrap:wrap}
+  .hot-search span{cursor:pointer;opacity:.9}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:16px}
+
+  /* BANNER */
+  .banner{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+  @media(max-width:800px){.banner{grid-template-columns:1fr}.header-icons{display:none}}
+  .banner-main{border-radius:8px;overflow:hidden;min-height:220px;background:linear-gradient(135deg,#FF6B35,#FF2E63,#7C3AED);color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:center;position:relative}
+  .banner-main h1{font-size:38px;line-height:.95;font-weight:900}
+  .banner-main p{margin:12px 0;font-weight:600;opacity:.95}
+  .banner-main button{background:#fff;color:#EE4D2D;border:none;padding:12px 22px;border-radius:6px;font-weight:900;cursor:pointer;width:fit-content}
+  .banner-side{display:flex;flex-direction:column;gap:12px}
+  .banner-side div{flex:1;border-radius:8px;padding:16px;color:#fff;display:flex;flex-direction:column;justify-content:center}
+  .banner-side b{font-size:18px}
+
+  /* CATEGORY */
+  .card{background:#fff;border-radius:8px;padding:16px;margin-top:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .card h3{font-size:18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+  .card h3 a{font-size:13px;color:var(--orange);font-weight:800}
+  .cats{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;text-align:center}
+  @media(max-width:800px){.cats{grid-template-columns:repeat(4,1fr)}}
+  .cat{cursor:pointer;padding:10px 4px;border-radius:10px;transition:.2s}
+  .cat:hover{background:#FFF1ED}
+  .cat.active{background:#FFF1ED;outline:2px solid var(--orange)}
+  .cat div{font-size:36px}
+  .cat p{font-size:12px;font-weight:700;margin-top:6px;line-height:1.2}
+
+  /* FLASH SALE */
+  .flash-head{background:linear-gradient(90deg,#FF6B35,#FF2E63);color:#fff;padding:14px 16px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .flash-head b{font-size:20px}
+  .timer{background:#000;color:#fff;padding:6px 10px;border-radius:6px;font-weight:900;letter-spacing:1px}
+  .flash-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;background:#fff;padding:14px;border-radius:0 0 8px 8px}
+  @media(max-width:800px){.flash-grid{grid-template-columns:repeat(3,1fr)}}
+  .flash-item{text-align:center;cursor:pointer}
+  .flash-item .img{aspect-ratio:1;background:#f8f8f8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative}
+  .flash-item .disc{position:absolute;top:0;right:0;background:#FFD600;color:#EE4D2D;font-size:11px;font-weight:900;padding:4px 6px;border-radius:0 8px 0 8px}
+  .flash-item p{font-size:13px;margin:8px 0 4px;line-height:1.3;height:34px;overflow:hidden}
+  .flash-item b{color:var(--orange)}
+  .flash-item small{color:#999;text-decoration:line-through;font-size:11px}
+  .bar{height:6px;background:#FFD9CE;border-radius:999px;overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;background:var(--orange)}
+
+  /* FILTER + PRODUCTS */
+  .filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+  .filter-bar button{padding:9px 16px;border-radius:6px;border:1px solid #ddd;background:#fff;font-weight:700;cursor:pointer;font-size:13px}
+  .filter-bar button.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+  .filter-bar select{padding:9px;border-radius:6px;border:1px solid #ddd;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:500px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .product{background:#fff;border-radius:8px;overflow:hidden;cursor:pointer;transition:.2s;border:1px solid transparent}
+  .product:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,.1);border-color:#FFE0D6}
+  .product .img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;background:#fafafa}
+  .product .img .badge{position:absolute;top:8px;left:8px;background:var(--orange);color:#fff;font-size:10px;font-weight:900;padding:4px 7px;border-radius:4px}
+  .product .img .love{position:absolute;top:8px;right:8px;background:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .product-body{padding:10px}
+  .product-body h4{font-size:13px;line-height:1.4;height:36px;overflow:hidden;font-weight:600}
+  .product-body .price{color:var(--orange);font-weight:900;font-size:16px;margin:6px 0 2px}
+  .product-body .price small{font-size:11px;color:#999;text-decoration:line-through;font-weight:600}
+  .product-body .meta{font-size:11px;color:#888;display:flex;justify-content:space-between}
+  .product-body .star{color:#FFC107}
+  .voucher{margin-top:8px;background:#FFF1ED;color:var(--orange);font-size:11px;font-weight:800;padding:4px 6px;border-radius:4px;display:inline-block;border:1px dashed var(--orange)}
+
+  /* VOUCHER */
+  .vouchers{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+  .voucher-card{flex:0 0 300px;background:linear-gradient(135deg,#EE4D2D,#FF7337);color:#fff;border-radius:10px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+  .voucher-card div b{font-size:22px}
+  .voucher-card button{background:#fff;color:var(--orange);border:none;padding:8px 14px;border-radius:6px;font-weight:900;cursor:pointer}
+
+  /* CART DRAWER */
+  .drawer{position:fixed;top:0;right:-420px;width:400px;max-width:94vw;height:100vh;background:#fff;z-index:100;transition:.3s;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+  .drawer.open{right:0}
+  .drawer-head{padding:16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  .drawer-body{flex:1;overflow-y:auto;padding:14px}
+  .cart-item{display:flex;gap:12px;padding:12px;border:1px solid #eee;border-radius:10px;margin-bottom:10px}
+  .cart-item .thumb{width:70px;height:70px;background:#fafafa;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+  .cart-item h5{font-size:13px;line-height:1.4}
+  .cart-item p{font-size:12px;color:#888}
+  .qty{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .qty button{width:26px;height:26px;border-radius:4px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:900}
+  .drawer-foot{padding:16px;border-top:1px solid #eee}
+  .checkout-btn{width:100%;background:var(--orange);color:#fff;border:none;padding:14px;border-radius:8px;font-weight:900;font-size:15px;cursor:pointer}
+
+  /* MODAL */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:120;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;width:100%;max-width:700px;border-radius:12px;overflow:hidden;max-height:90vh;overflow-y:auto}
+  .modal-top{display:grid;grid-template-columns:1fr 1fr}
+  @media(max-width:600px){.modal-top{grid-template-columns:1fr}}
+  .modal-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:120px;background:#fafafa}
+  .modal-info{padding:20px}
+  .size-btn{padding:9px 16px;border:1px solid #ddd;border-radius:6px;background:#fff;font-weight:700;cursor:pointer;margin:4px 4px 0 0}
+  .size-btn.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:#222;color:#fff;padding:13px 22px;border-radius:999px;font-weight:800;z-index:200;transition:.3s}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  footer{background:#fff;margin-top:20px;padding:30px 0;border-top:1px solid #eee}
+  .foot{max-width:1200px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:20px;color:#555;font-size:13px}
+  @media(max-width:700px){.foot{grid-template-columns:1fr 1fr}}
+  .foot h4{color:#222;margin-bottom:10px}
+  .foot a{display:block;margin-bottom:7px}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="topbar-inner"><div><span>Jual di FASHIONKU</span><span>Download Aplikasi</span><span>Ikuti Kami</span></div><div><span>🔔 Notifikasi</span><span>❓ Bantuan</span><span>Bahasa Indonesia</span><span><b>Daftar / Login</b></span></div></div></div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">FASHIONKU<span>MALL</span></div>
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="searchInput" placeholder="Cari baju, sepatu, tas, hoodie, kemeja..." oninput="renderProducts()">
+      <button onclick="renderProducts()">CARI</button>
+    </div>
+    <div class="header-icons">
+      <div onclick="showToast('❤️ Wishlist kamu: 3 produk')">❤️<small>Wishlist</small></div>
+      <div onclick="toggleCart(true)">🛒<span class="cart-count" id="cartCount">0</span><small>Keranjang</small></div>
+      <div onclick="showToast('👤 Login dulu ya!')">👤<small>Akun</small></div>
+    </div>
+  </div>
+  <div class="hot-search"><span onclick="setSearch('Oversized')">Oversized</span><span onclick="setSearch('Sneakers')">Sneakers Putih</span><span onclick="setSearch('Tas')">Tas Selempang</span><span onclick="setSearch('Hoodie')">Hoodie</span><span onclick="setSearch('Kemeja')">Kemeja Linen</span><span onclick="setSearch('Dress')">Dress Korean</span></div>
+</header>
+
+<div class="wrap">
+
+  <!-- BANNER -->
+  <div class="banner">
+    <div class="banner-main">
+      <span style="background:rgba(255,255,255,.25);width:fit-content;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:900">🔥 12.12 BIG SALE • SAMPE 80%</span>
+      <h1>GAYA KECE<br>TANPA BIKIN<br>DOMPET NANGIS</h1>
+      <p>Gratis ongkir 0 rupiah • Bisa COD • Bisa return 7 hari</p>
+      <button onclick="document.getElementById('produk').scrollIntoView({behavior:'smooth'})">Belanja Sekarang →</button>
+    </div>
+    <div class="banner-side">
+      <div style="background:#222"><b>👟 Sneakers Mulai 99rb</b><span style="font-size:13px;opacity:.8">Original, garansi 100%</span></div>
+      <div style="background:#FFC107;color:#222"><b>👜 Tas Korean Style</b><span style="font-size:13px">Diskon 50% khusus hari ini</span></div>
+    </div>
+  </div>
+
+  <!-- CATEGORY -->
+  <div class="card">
+    <h3>KATEGORI <a href="#" onclick="filterCat('all',event)">Lihat Semua →</a></h3>
+    <div class="cats" id="catList"></div>
+  </div>
+
+  <!-- VOUCHER -->
+  <div class="card">
+    <h3>🎟️ Voucher Buat Kamu</h3>
+    <div class="vouchers">
+      <div class="voucher-card"><div><small>GRATIS ONGKIR</small><br><b>Rp 0 Ongkir</b><br><small>Min. belanja Rp 50rb</small></div><button onclick="claimVoucher(this)">KLAIM</button></div>
+      <div class="voucher-card" style="background:linear-gradient(135deg,#7C3AED,#DB2777)"><div><small>CASHBACK</small><br><b>20% Cashback</b><br><small>Maks Rp 25rb</small></div><button onclick="claimVoucher(this)">KLAIM</button></div>
+      <div class="voucher-card" style="background:linear-gradient(135deg,#059669,#10B981)"><div><small>NEW USER</small><br><b>Diskon 30rb</b><br><small>Min. belanja Rp 100rb</small></div><button onclick="claimVoucher(this)">KLAIM</button></div>
+      <div class="voucher-card" style="background:linear-gradient(135deg,#111,#444)"><div><small>FLASH SALE</small><br><b>Diskon 50%</b><br><small>Jam 12.00 - 14.00</small></div><button onclick="claimVoucher(this)">KLAIM</button></div>
+    </div>
+  </div>
+
+  <!-- FLASH SALE -->
+  <div style="margin-top:16px">
+    <div class="flash-head"><div><b>⚡ FLASH SALE</b> <span style="font-size:13px;opacity:.9">Lagi diskon gila-gilaan</span></div><div style="display:flex;gap:8px;align-items:center"><span style="font-size:13px">Berakhir dalam</span><span class="timer" id="timer">02 : 59 : 42</span></div></div>
+    <div class="flash-grid" id="flashGrid"></div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="card" id="produk">
+    <h3>✨ Rekomendasi Buat Kamu <span style="font-size:13px;color:#888;font-weight:600" id="resultCount"></span></h3>
+    <div class="filter-bar">
+      <button class="active" onclick="setSort('rekomendasi',this)">Rekomendasi</button>
+      <button onclick="setSort('terbaru',this)">Terbaru</button>
+      <button onclick="setSort('terlaris',this)">Terlaris</button>
+      <button onclick="setSort('termurah',this)">Harga Termurah</button>
+      <button onclick="setSort('termahal',this)">Harga Termahal</button>
+      <select id="priceFilter" onchange="renderProducts()"><option value="all">Semua Harga</option><option value="0-100">Dibawah 100rb</option><option value="100-200">100rb - 200rb</option><option value="200-500">200rb - 500rb</option><option value="500+">Diatas 500rb</option></select>
+    </div>
+    <div class="grid" id="productGrid"></div>
+    <div id="emptyState" style="display:none;text-align:center;padding:40px"><div style="font-size:60px">😢</div><h3>Produk gak ketemu</h3><p style="color:#888">Coba kata kunci lain ya</p></div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="foot">
+    <div><h4>FASHIONKU</h4><p>Fashion marketplace no.1 buat anak muda Indonesia. Baju, sepatu, tas, aksesoris - semua original, bisa COD, bisa return.</p><p style="margin-top:12px">📍 Jakarta, Indonesia<br>📞 CS 0800-123-4567<br>✉️ halo@fashionku.id</p></div>
+    <div><h4>Layanan</h4><a href="#">Cara Belanja</a><a href="#">Lacak Pesanan</a><a href="#">Return & Refund</a><a href="#">Gratis Ongkir</a></div>
+    <div><h4>Kategori</h4><a href="#">Baju Pria</a><a href="#">Baju Wanita</a><a href="#">Sepatu</a><a href="#">Tas & Aksesoris</a></div>
+    <div><h4>Ikuti Kami</h4><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">Shopee</a><a href="#">YouTube</a></div>
+  </div>
+  <p style="text-align:center;color:#999;font-size:12px;margin-top:20px">© 2026 FASHIONKU - Demo Marketplace</p>
+</footer>
+
+<!-- CART -->
+<div class="drawer" id="cartDrawer">
+  <div class="drawer-head"><h3>🛒 Keranjang (<span id="cartHead">0</span>)</h3><button onclick="toggleCart(false)" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button></div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot">
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input id="promoInput" placeholder="Kode voucher: KECE20" style="flex:1;padding:11px;border:1px solid #ddd;border-radius:6px"><button onclick="applyPromo()" style="background:#222;color:#fff;border:none;padding:11px 16px;border-radius:6px;font-weight:800;cursor:pointer">Pakai</button></div>
+    <div style="font-size:14px;line-height:1.9"><div style="display:flex;justify-content:space-between"><span>Subtotal</span><b id="subTotal">Rp 0</b></div><div style="display:flex;justify-content:space-between"><span>Diskon</span><b style="color:#00B140" id="discTotal">- Rp 0</b></div><div style="display:flex;justify-content:space-between"><span>Ongkir</span><b id="ongkirTotal">Rp 0</b></div><div style="display:flex;justify-content:space-between;font-size:16px;border-top:1px dashed #ddd;padding-top:8px"><span>Total</span><b style="color:var(--orange)" id="grandTotal">Rp 0</b></div></div>
+    <button class="checkout-btn" onclick="checkout()">Checkout Sekarang</button>
+    <p style="text-align:center;font-size:12px;color:#888;margin-top:8px">COD • QRIS • Transfer • PayLater tersedia</p>
+  </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-img" id="mImg">👕</div>
+      <div class="modal-info">
+        <div style="display:flex;justify-content:space-between"><span style="background:#FFF1ED;color:var(--orange);padding:4px 8px;border-radius:4px;font-size:12px;font-weight:800" id="mBadge">BEST SELLER</span><button onclick="closeModal()" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button></div>
+        <h2 id="mTitle" style="font-size:20px;margin:12px 0 6px;line-height:1.3">Kaos Oversized</h2>
+        <div style="color:#FFC107">⭐⭐⭐⭐⭐ <span style="color:#888;font-size:13px" id="mRating">4.9 | 2.3rb terjual</span></div>
+        <div style="margin:12px 0"><span style="font-size:26px;color:var(--orange);font-weight:900" id="mPrice">Rp 99.000</span> <span style="color:#999;text-decoration:line-through" id="mOld">Rp 199.000</span> <span style="background:#FFD600;color:#EE4D2D;font-size:12px;font-weight:900;padding:3px 6px;border-radius:4px" id="mDisc">-50%</span></div>
+        <p id="mDesc" style="font-size:14px;color:#555;line-height:1.6">Kaos oversized bahan cotton combed 30s adem...</p>
+        <p style="font-weight:800;margin-top:14px">Pilih Ukuran:</p>
+        <div id="sizeList"></div>
+        <p style="font-weight:800;margin-top:12px">Pilih Warna:</p>
+        <div id="colorList"></div>
+        <div style="display:flex;gap:10px;margin-top:18px">
+          <button onclick="addToCartFromModal()" style="flex:1;background:var(--orange);color:#fff;border:none;padding:13px;border-radius:8px;font-weight:900;cursor:pointer">🛒 + Keranjang</button>
+          <button onclick="buyNow()" style="flex:1;background:#222;color:#fff;border:none;padding:13px;border-radius:8px;font-weight:900;cursor:pointer">Beli Sekarang</button>
+        </div>
+        <p style="font-size:12px;color:#888;margin-top:10px">✓ Gratis ongkir • ✓ 7 hari return • ✓ 100% Original</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const categories = [
+  {id:'all', name:'Semua', emoji:'🛍️'},
+  {id:'baju', name:'Baju', emoji:'👕'},
+  {id:'sepatu', name:'Sepatu', emoji:'👟'},
+  {id:'tas', name:'Tas', emoji:'👜'},
+  {id:'hoodie', name:'Hoodie', emoji:'🧥'},
+  {id:'dress', name:'Dress', emoji:'👗'},
+  {id:'celana', name:'Celana', emoji:'👖'},
+  {id:'aksesoris', name:'Aksesoris', emoji:'🧢'},
+];
+
+const products = [
+  {id:1, name:"Kaos Oversized Boxy - Cotton Combed 30s Adem", cat:"baju", emoji:"👕", price:99000, old:199000, rating:4.9, sold:"2.3rb", loc:"Jakarta", badge:"BEST SELLER", flash:true, desc:"Kaos oversized bahan cotton combed 30s, adem, gak nerawang, cutting boxy kekinian. Cocok buat daily & nongkrong."},
+  {id:2, name:"Sneakers Putih Korean Style - Ringan & Empuk", cat:"sepatu", emoji:"👟", price:189000, old:350000, rating:4.8, sold:"5.1rb", loc:"Bandung", badge:"FLASH SALE", flash:true, desc:"Sneakers putih paling laris, sol empuk, ringan banget. Bisa buat jalan jauh, sekolah, kuliah."},
+  {id:3, name:"Tas Selempang Korean Mini - Kulit Sintetis Premium", cat:"tas", emoji:"👜", price:129000, old:250000, rating:4.9, sold:"1.8rb", loc:"Surabaya", badge:"NEW", flash:true, desc:"Tas selempang mini ala Korea, muat HP + dompet. Kulit sintetis premium, jahitan rapi."},
+  {id:4, name:"Hoodie Polos Tebal - Fleece Premium Unisex", cat:"hoodie", emoji:"🧥", price:149000, old:299000, rating:4.9, sold:"3.2rb", loc:"Jakarta", badge:"TERLARIS", flash:true, desc:"Hoodie fleece tebal, hangat, gak berbulu. Ada saku kanguru, unisex cowok cewek bisa."},
+  {id:5, name:"Kemeja Linen Pria - Adem & Rapi", cat:"baju", emoji:"👔", price:139000, old:220000, rating:4.7, sold:"980", loc:"Jogja", badge:"", flash:false, desc:"Kemeja linen adem, gak gampang kusut. Cocok buat kondangan, kerja, atau hangout."},
+  {id:6, name:"Dress Korean Floral - Manis & Feminim", cat:"dress", emoji:"👗", price:175000, old:320000, rating:4.8, sold:"1.2rb", loc:"Bandung", badge:"VIRAL", flash:true, desc:"Dress floral ala Korea, bahan chiffon lembut, jatuh. Bikin keliatan langsing & manis."},
+  {id:7, name:"Celana Cargo Pria - 6 Kantong, Bahan Twill", cat:"celana", emoji:"👖", price:159000, old:280000, rating:4.8, sold:"2.7rb", loc:"Jakarta", badge:"", flash:false, desc:"Celana cargo 6 kantong, bahan twill tebal tapi adem. Cocok buat street style."},
+  {id:8, name:"Topi Baseball Cap - Adjustable, Kekinian", cat:"aksesoris", emoji:"🧢", price:49000, old:99000, rating:4.9, sold:"4.4rb", loc:"Tangerang", badge:"MURAH", flash:true, desc:"Topi baseball cap, bisa diatur ukurannya. Bordir premium, gak gampang luntur."},
+  {id:9, name:"Sepatu Slip On Canvas - Santai & Nyaman", cat:"sepatu", emoji:"👞", price:119000, old:210000, rating:4.7, sold:"1.5rb", loc:"Medan", badge:"", flash:false, desc:"Slip on canvas, tinggal slup langsung jalan. Sol anti slip, ringan."},
+  {id:10, name:"Tas Ransel Backpack Laptop 15 inch - Waterproof", cat:"tas", emoji:"🎒", price:199000, old:399000, rating:4.9, sold:"3.9rb", loc:"Jakarta", badge:"BEST SELLER", flash:false, desc:"Ransel laptop 15 inch, waterproof, ada slot USB. Cocok buat anak kuliah & kerja."},
+  {id:11, name:"Jaket Denim Oversized - Vintage Wash", cat:"hoodie", emoji:"🧥", price:229000, old:450000, rating:4.8, sold:"890", loc:"Bandung", badge:"PREMIUM", flash:false, desc:"Jaket denim wash vintage, cutting oversized. Makin dicuci makin kece."},
+  {id:12, name:"Rok Plisket Panjang - Flowly & Elegan", cat:"dress", emoji:"👗", price:89000, old:150000, rating:4.8, sold:"2.1rb", loc:"Surabaya", badge:"", flash:false, desc:"Rok plisket panjang, bahan jatuh, gak nerawang. Cocok buat hijab & non-hijab."},
+  {id:13, name:"Kacamata Fashion - UV Protection", cat:"aksesoris", emoji:"🕶️", price:59000, old:120000, rating:4.6, sold:"1.1rb", loc:"Jakarta", badge:"", flash:false, desc:"Kacamata fashion UV 400, melindungi mata dari matahari. Frame ringan."},
+  {id:14, name:"Sweater Rajut Korean - Lembut & Hangat", cat:"baju", emoji:"🧶", price:165000, old:290000, rating:4.9, sold:"1.7rb", loc:"Bandung", badge:"NEW", flash:false, desc:"Sweater rajut lembut, gak gatal. Motif Korean, warna-warna pastel."},
+  {id:15, name:"Sepatu Boots Wanita - Hak 5cm, Elegan", cat:"sepatu", emoji:"👢", price:249000, old:480000, rating:4.7, sold:"760", loc:"Jakarta", badge:"", flash:false, desc:"Boots wanita hak 5cm, nyaman dipake seharian. Kulit sintetis premium."},
+  {id:16, name:"Dompet Mini Card Holder - Kulit Asli", cat:"tas", emoji:"👛", price:79000, old:160000, rating:4.8, sold:"3.3rb", loc:"Solo", badge:"", flash:false, desc:"Dompet mini muat 6 kartu + uang lipat. Kulit asli, awet bertahun-tahun."},
+  {id:17, name:"Celana Jeans Wide Leg Wanita - Highwaist", cat:"celana", emoji:"👖", price:179000, old:340000, rating:4.9, sold:"4.0rb", loc:"Bandung", badge:"VIRAL TIKTOK", flash:true, desc:"Jeans wide leg highwaist, bikin kaki keliatan jenjang. Bahan denim stretch nyaman."},
+  {id:18, name:"Kaos Polo Shirt Pria - Adem & Rapi", cat:"baju", emoji:"👕", price:109000, old:190000, rating:4.8, sold:"1.9rb", loc:"Jakarta", badge:"", flash:false, desc:"Polo shirt bahan lacoste, adem, rapi. Cocok buat semi formal."},
+];
+
+let currentCat='all';
+let currentSort='rekomendasi';
+let cart=[];
+let promoDisc=0;
+let currentProduct=null;
+let selectedSize='M';
+let selectedColor='Hitam';
+
+function formatRp(n){ return "Rp " + n.toLocaleString('id-ID'); }
+function discPct(p){ return Math.round((1 - p.price/p.old)*100); }
+
+function renderCats(){
+  document.getElementById('catList').innerHTML = categories.map(c=>`
+    <div class="cat ${c.id===currentCat?'active':''}" onclick="filterCat('${c.id}')"><div>${c.emoji}</div><p>${c.name}</p></div>
+  `).join('');
+}
+function filterCat(cat, e){
+  if(e) e.preventDefault();
+  currentCat=cat; renderCats(); renderProducts();
+}
+function setSearch(q){ document.getElementById('searchInput').value=q; renderProducts(); }
+function setSort(sort, el){
+  currentSort=sort;
+  document.querySelectorAll('.filter-bar button').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderProducts();
+}
+function claimVoucher(btn){ btn.textContent='✅ DIKLAIM'; btn.disabled=true; showToast('🎟️ Voucher berhasil diklaim!'); }
+
+function renderProducts(){
+  let q = document.getElementById('searchInput').value.toLowerCase();
+  let priceF = document.getElementById('priceFilter').value;
+  let list = products.filter(p=>{
+    let matchCat = currentCat==='all' || p.cat===currentCat;
+    let matchQ = p.name.toLowerCase().includes(q);
+    let matchPrice = true;
+    if(priceF==='0-100') matchPrice = p.price < 100000;
+    if(priceF==='100-200') matchPrice = p.price>=100000 && p.price<200000;
+    if(priceF==='200-500') matchPrice = p.price>=200000 && p.price<500000;
+    if(priceF==='500+') matchPrice = p.price>=500000;
+    return matchCat && matchQ && matchPrice;
+  });
+  if(currentSort==='termurah') list.sort((a,b)=>a.price-b.price);
+  if(currentSort==='termahal') list.sort((a,b)=>b.price-a.price);
+  if(currentSort==='terlaris') list.sort((a,b)=>parseFloat(b.sold)-parseFloat(a.sold));
+  if(currentSort==='terbaru') list.sort((a,b)=>b.id-a.id);
+
+  document.getElementById('resultCount').textContent = `(${list.length} produk)`;
+  document.getElementById('emptyState').style.display = list.length? 'none':'block';
+  document.getElementById('productGrid').innerHTML = list.map(p=>`
+    <div class="product" onclick="openDetail(${p.id})">
+      <div class="img">${p.emoji}${p.badge?`<span class="badge">${p.badge}</span>`:''}<span class="love" onclick="event.stopPropagation();toggleLove(this)">♡</span></div>
+      <div class="product-body">
+        <h4>${p.name}</h4>
+        <div class="price">${formatRp(p.price)} <small>${formatRp(p.old)}</small></div>
+        <div class="meta"><span><span class="star">⭐</span> ${p.rating} | Terjual ${p.sold}</span><span>${p.loc}</span></div>
+        <span class="voucher">🎟️ Voucher Rp 10rb</span>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleLove(el){ el.textContent = el.textContent==='♡' ? '❤️' : '♡'; showToast(el.textContent==='❤️' ? '❤️ Ditambah ke wishlist' : 'Dihapus dari wishlist'); }
+
+function renderFlash(){
+  let flash = products.filter(p=>p.flash).slice(0,6);
+  document.getElementById('flashGrid').innerHTML = flash.map(p=>{
+    let stock = Math.floor(Math.random()*60)+30;
+    return `<div class="flash-item" onclick="openDetail(${p.id})">
+      <div class="img">${p.emoji}<span class="disc">-${discPct(p)}%</span></div>
+      <p>${p.name}</p>
+      <b>${formatRp(p.price)}</b> <small>${formatRp(p.old)}</small>
+      <div class="bar"><i style="width:${stock}%"></i></div>
+      <span style="font-size:11px;color:#EE4D2D;font-weight:800">Terjual ${stock}% • Sisa dikit!</span>
+    </div>`
+  }).join('');
+}
+
+// TIMER
+let secs = 2*3600 + 59*60 + 42;
+setInterval(()=>{
+  secs--; if(secs<0) secs=7200;
+  let h=String(Math.floor(secs/3600)).padStart(2,'0');
+  let m=String(Math.floor(secs%3600/60)).padStart(2,'0');
+  let s=String(secs%60).padStart(2,'0');
+  document.getElementById('timer').textContent=`${h} : ${m} : ${s}`;
+},1000);
+
+// MODAL
+function openDetail(id){
+  currentProduct = products.find(p=>p.id===id);
+  selectedSize='M'; selectedColor='Hitam';
+  document.getElementById('mImg').textContent=currentProduct.emoji;
+  document.getElementById('mBadge').textContent=currentProduct.badge || 'ORIGINAL';
+  document.getElementById('mTitle').textContent=currentProduct.name;
+  document.getElementById('mRating').textContent=`${currentProduct.rating} | ${currentProduct.sold} terjual • ${currentProduct.loc}`;
+  document.getElementById('mPrice').textContent=formatRp(currentProduct.price);
+  document.getElementById('mOld').textContent=formatRp(currentProduct.old);
+  document.getElementById('mDisc').textContent=`-${discPct(currentProduct)}%`;
+  document.getElementById('mDesc').textContent=currentProduct.desc;
+  document.getElementById('sizeList').innerHTML = ['S','M','L','XL','XXL'].map(s=>`<button class="size-btn ${s==='M'?'active':''}" onclick="selectSize(this,'${s}')">${s}</button>`).join('');
+  document.getElementById('colorList').innerHTML = ['Hitam','Putih','Cream','Abu','Navy','Pink'].map(c=>`<button class="size-btn ${c==='Hitam'?'active':''}" onclick="selectColor(this,'${c}')">${c}</button>`).join('');
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeModal(){ document.getElementById('detailModal').classList.remove('open'); }
+function selectSize(btn,s){ selectedSize=s; document.querySelectorAll('#sizeList .size-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function selectColor(btn,c){ selectedColor=c; document.querySelectorAll('#colorList .size-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function addToCartFromModal(){
+  cart.push({...currentProduct, size:selectedSize, color:selectedColor, qty:1});
+  updateCart(); closeModal(); showToast(`✅ ${currentProduct.name} ditambah ke keranjang`);
+}
+function buyNow(){
+  cart.push({...currentProduct, size:selectedSize, color:selectedColor, qty:1});
+  updateCart(); closeModal(); toggleCart(true);
+}
+
+// CART
+function toggleCart(open){ document.getElementById('cartDrawer').classList.toggle('open', open); }
+function updateCart(){
+  let count = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartCount').textContent=count;
+  document.getElementById('cartHead').textContent=count;
+  if(cart.length===0){
+    document.getElementById('cartBody').innerHTML=`<div style="text-align:center;padding:40px 10px"><div style="font-size:60px">🛒</div><h3 style="margin:10px 0">Keranjang masih kosong</h3><p style="color:#888;font-size:13px">Yuk belanja dulu, banyak diskon hari ini!</p></div>`;
+  } else {
+    document.getElementById('cartBody').innerHTML = cart.map((item,idx)=>`
+      <div class="cart-item">
+        <div class="thumb">${item.emoji}</div>
+        <div style="flex:1"><h5>${item.name}</h5><p>${item.color} • Size ${item.size}</p><b style="color:var(--orange)">${formatRp(item.price)}</b>
+        <div class="qty"><button onclick="changeQty(${idx},-1)">-</button><b>${item.qty}</b><button onclick="changeQty(${idx},1)">+</button><button onclick="removeItem(${idx})" style="border:none;background:none;color:#EF4444;font-weight:800;cursor:pointer;margin-left:8px">Hapus</button></div></div>
+      </div>
+    `).join('');
+  }
+  let sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  let disc = Math.round(sub*promoDisc);
+  let ongkir = cart.length===0 ? 0 : (sub - disc >= 50000 ? 0 : 15000);
+  document.getElementById('subTotal').textContent=formatRp(sub);
+  document.getElementById('discTotal').textContent='- '+formatRp(disc);
+  document.getElementById('ongkirTotal').textContent= ongkir===0 ? 'GRATIS' : formatRp(ongkir);
+  document.getElementById('grandTotal').textContent=formatRp(sub - disc + ongkir);
+}
+function changeQty(idx,d){ cart[idx].qty=Math.max(1, cart[idx].qty+d); updateCart(); }
+function removeItem(idx){ cart.splice(idx,1); updateCart(); }
+function applyPromo(){
+  let code=document.getElementById('promoInput').value.trim().toUpperCase();
+  if(code==='KECE20'){ promoDisc=0.20; showToast('🎉 Voucher KECE20 berhasil! Diskon 20%'); }
+  else if(code==='GRATISONGKIR'){ promoDisc=0; showToast('🚚 Gratis ongkir aktif!'); }
+  else { promoDisc=0; showToast('❌ Kode voucher salah, coba KECE20'); }
+  updateCart();
+}
+function checkout(){
+  if(cart.length===0){ showToast('🛒 Keranjang masih kosong!'); return; }
+  let total=document.getElementById('grandTotal').textContent;
+  alert(`✅ Checkout Berhasil!\n\nTotal: ${total}\nPesanan akan dikirim dalam 1x24 jam.\nTerima kasih sudah belanja di FASHIONKU! 🛍️`);
+  cart=[]; promoDisc=0; updateCart(); toggleCart(false);
+}
+function showToast(msg){
+  let t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+renderCats(); renderProducts(); renderFlash(); updateCart();
+</script>
+</body>
+</html>
