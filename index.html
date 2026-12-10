@@ -16,7 +16,7 @@
             --marquee-speed: 22s;
         }
         * { font-family: 'Plus Jakarta Sans', sans-serif; }
-        body { background-color: var(--bg-soft); color: #1e293b; overflow-x: hidden; padding-bottom: 80px; }
+        body { background-color: var(--bg-soft); color: #1e293b; overflow-x: hidden; padding-bottom: 85px; }
 
         /* Infinity Marquee */
         .marquee-bar {
@@ -192,8 +192,8 @@
     <!-- Infinity Announcement Bar -->
     <div class="marquee-bar" id="marqueeBar">
         <div class="marquee-track" id="marqueeTrack">
-            <span class="px-4" id="marqueeText1">MEMUAT PROMO TERBARU...</span>
-            <span class="px-4" id="marqueeText2">MEMUAT PROMO TERBARU...</span>
+            <span class="px-4" id="marqueeText1">SELAMAT DATANG DI TOKO FASHION KAMI!   •   </span>
+            <span class="px-4" id="marqueeText2">SELAMAT DATANG DI TOKO FASHION KAMI!   •   </span>
         </div>
     </div>
 
@@ -251,7 +251,7 @@
         </div>
     </nav>
 
-    <!-- Floating Quick-Cart Bar (Muncul otomatis saat keranjang terisi agar pelanggan langsung tahu posisi keranjang & checkout) -->
+    <!-- Floating Quick-Cart Bar -->
     <div id="floatingCartBar" class="floating-cart-bar d-none" onclick="openCartModal()">
         <div class="d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2">
@@ -271,6 +271,9 @@
 
     <!-- Main Container -->
     <main class="container my-4">
+        <!-- Info Koneksi / Error Diagnostik jika Supabase bermasalah -->
+        <div id="connectionAlertBox" class="alert alert-warning d-none small mb-3"></div>
+
         <!-- Hero Banner -->
         <section class="hero-section mb-4 shadow-sm" id="heroSection">
             <div class="hero-overlay" id="heroOverlay"></div>
@@ -309,7 +312,8 @@
         <div class="row g-3 g-md-4" id="productGrid">
             <div class="col-12 text-center py-5">
                 <div class="spinner-border text-secondary" role="status"></div>
-                <p class="text-muted mt-2">Memuat koleksi fashion...</p>
+                <p class="text-muted mt-2 mb-1">Memuat koleksi fashion...</p>
+                <small class="text-muted" id="loadingHintText">Menghubungkan ke database toko...</small>
             </div>
         </div>
     </main>
@@ -484,7 +488,7 @@
         </div>
     </div>
 
-    <!-- MODAL AKUN PELANGGAN (Login / Register / Ganti Password Wajib) -->
+    <!-- MODAL AKUN PELANGGAN -->
     <div class="modal fade" id="authModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 rounded-4">
@@ -493,7 +497,6 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <!-- Tab Login & Daftar -->
                     <div id="authFormsWrapper">
                         <ul class="nav nav-pills nav-fill mb-3">
                             <li class="nav-item">
@@ -504,7 +507,6 @@
                             </li>
                         </ul>
 
-                        <!-- Login Form -->
                         <form id="loginForm" onsubmit="handleCustomerLogin(event)">
                             <div class="mb-2">
                                 <label class="form-label small">Email</label>
@@ -517,7 +519,6 @@
                             <button type="submit" class="btn btn-accent w-100">Masuk ke Akun</button>
                         </form>
 
-                        <!-- Register Form -->
                         <form id="registerForm" class="d-none" onsubmit="handleCustomerRegister(event)">
                             <div class="mb-2">
                                 <label class="form-label small">Nama Lengkap</label>
@@ -539,7 +540,6 @@
                         </form>
                     </div>
 
-                    <!-- Force Change Password Form (Jika direset oleh Owner) -->
                     <form id="forceChangePassForm" class="d-none" onsubmit="handleForcePasswordChange(event)">
                         <div class="alert alert-warning small">
                             <i class="bi bi-exclamation-triangle-fill me-1"></i> Password sementara Anda baru saja direset oleh Owner. Silakan buat password baru untuk melanjutkan.
@@ -560,7 +560,40 @@
         // KONFIGURASI SUPABASE
         const SUPABASE_URL = 'https://gchvsvygcotzvxfrdivh.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_OlZ9XZFvOEBkwCb4cpR3vw_R6YWUCo4';
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let sb = null;
+        try {
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (initErr) {
+            console.error('Supabase init error:', initErr);
+        }
+
+        // Helper REST langsung jika SDK Supabase gagal dimuat di browser/viewer tertentu
+        async function supabaseRestGet(path) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'Accept': 'application/json'
+                    },
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errText}`);
+                }
+                return await res.json();
+            } catch (err) {
+                clearTimeout(timer);
+                throw err;
+            }
+        }
 
         // STATE APLIKASI (Default Ongkir = 23000)
         let storeSettings = {
@@ -595,14 +628,32 @@
             return (val === null || val === undefined || val === '') ? 23000 : Number(val);
         }
 
-        // INISIALISASI
+        function showConnectionWarning(msg) {
+            const box = document.getElementById('connectionAlertBox');
+            if (!box) return;
+            box.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i> ${msg}`;
+            box.classList.remove('d-none');
+        }
+
+        // INISIALISASI DENGAN PROTEKSI ANTI-HANG
         document.addEventListener('DOMContentLoaded', async () => {
             updateBadges();
-            await loadStoreSettings();
-            updateBadges();
-            await loadProducts();
-            await loadPaymentMethods();
-            await checkUserSession();
+
+            // Peringatan jika dibuka langsung dari file://
+            if (window.location.protocol === 'file:') {
+                showConnectionWarning('File dibuka langsung dari folder lokal (<code>file://</code>). Jika produk gagal dimuat, buka melalui <strong>Live Server</strong> atau <strong>GitHub Pages</strong>.');
+            }
+
+            try {
+                await Promise.allSettled([
+                    loadStoreSettings(),
+                    loadProducts(),
+                    loadPaymentMethods(),
+                    checkUserSession()
+                ]);
+            } catch (e) {
+                console.error('Startup error:', e);
+            }
         });
 
         function toggleMobileMenu() {
@@ -611,10 +662,15 @@
 
         // LOAD PENGATURAN TOKO, TEMA, BACKGROUND HERO & ONGKIR
         async function loadStoreSettings() {
-            const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
-            if (data) {
-                storeSettings = { ...storeSettings, ...data };
+            try {
+                const rows = await supabaseRestGet('store_settings?id=eq.1&select=*');
+                if (Array.isArray(rows) && rows.length > 0) {
+                    storeSettings = { ...storeSettings, ...rows[0] };
+                }
+            } catch (err) {
+                console.warn('Info store_settings:', err.message);
             }
+
             document.documentElement.style.setProperty('--primary-color', storeSettings.primary_color);
             document.documentElement.style.setProperty('--accent-color', storeSettings.accent_color);
             document.documentElement.style.setProperty('--marquee-speed', (storeSettings.announcement_speed || 22) + 's');
@@ -628,7 +684,6 @@
             document.getElementById('marqueeText1').textContent = storeSettings.announcement_text + '   •   ';
             document.getElementById('marqueeText2').textContent = storeSettings.announcement_text + '   •   ';
 
-            // Terapkan Background Gambar Hero jika diatur di admin.html
             const heroSection = document.getElementById('heroSection');
             const heroOverlay = document.getElementById('heroOverlay');
             const heroSubtitleEl = document.getElementById('heroSubtitle');
@@ -652,18 +707,45 @@
             } else {
                 logoBox.textContent = storeSettings.store_name.substring(0, 2).toUpperCase();
             }
+            updateBadges();
         }
 
-        // LOAD PRODUK
+        // LOAD PRODUK (DENGAN PESAN ERROR JELAS JIKA GAGAL / TIMEOUT)
         async function loadProducts() {
-            const { data, error } = await sb.from('products').select('*').eq('is_active', true).order('created_at', { ascending: false });
-            if (error) {
-                document.getElementById('productGrid').innerHTML = `<div class="col-12"><div class="alert alert-danger">Gagal memuat produk: ${error.message}</div></div>`;
-                return;
+            const grid = document.getElementById('productGrid');
+            try {
+                const data = await supabaseRestGet('products?is_active=eq.true&order=created_at.desc&select=*');
+                allProducts = Array.isArray(data) ? data : [];
+                renderCategories();
+                filterProducts();
+            } catch (error) {
+                console.error('Gagal memuat produk:', error);
+                grid.innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-danger rounded-4 p-4">
+                            <h6 class="fw-bold mb-1"><i class="bi bi-wifi-off me-1"></i> Gagal Memuat Katalog Produk dari Supabase</h6>
+                            <p class="small mb-2">Detail teknis: <code>${error.message}</code></p>
+                            <div class="small mb-3">
+                                <strong>Solusi cepat:</strong>
+                                <ol class="mb-0 ps-3">
+                                    <li>Pastikan proyek Supabase <code>gchvsvygcotzvxfrdivh</code> tidak berstatus <em>Paused</em>.</li>
+                                    <li>Pastikan kebijakan RLS <code>SELECT</code> untuk <code>anon</code> sudah dijalankan di SQL Editor.</li>
+                                    <li>Jangan buka file HTML lewat aplikasi <em>HTML Viewer</em> offline—buka lewat <strong>GitHub Pages</strong> atau <strong>Live Server</strong>.</li>
+                                </ol>
+                            </div>
+                            <button class="btn btn-dark btn-sm" onclick="retryLoadProducts()"><i class="bi bi-arrow-clockwise me-1"></i> Coba Muat Ulang</button>
+                        </div>
+                    </div>`;
             }
-            allProducts = data || [];
-            renderCategories();
-            filterProducts();
+        }
+
+        async function retryLoadProducts() {
+            document.getElementById('productGrid').innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-secondary" role="status"></div>
+                    <p class="text-muted mt-2">Mencoba memuat ulang produk...</p>
+                </div>`;
+            await loadProducts();
         }
 
         function renderCategories() {
@@ -701,6 +783,10 @@
             if (sortBy === 'price_desc') filtered.sort((a, b) => b.price - a.price);
 
             const grid = document.getElementById('productGrid');
+            if (allProducts.length === 0) {
+                grid.innerHTML = `<div class="col-12 text-center py-5 text-muted">Belum ada produk aktif di katalog. Silakan tambahkan produk melalui halaman <code>admin.html</code>.</div>`;
+                return;
+            }
             if (filtered.length === 0) {
                 grid.innerHTML = `<div class="col-12 text-center py-5 text-muted">Tidak ada produk fashion yang cocok dengan pencarian Anda.</div>`;
                 return;
@@ -827,7 +913,6 @@
                 });
             }
             saveCart();
-            // Animasi highlight pada tombol keranjang di header
             const headerBtn = document.getElementById('headerCartBtn');
             if (headerBtn) {
                 headerBtn.classList.remove('cart-pulse');
@@ -931,15 +1016,22 @@
             const fb = document.getElementById('promoFeedback');
             if (!code) return;
 
-            const { data } = await sb.from('promo_codes').select('*').eq('code', code).eq('is_active', true).maybeSingle();
-            if (!data) {
+            try {
+                const rows = await supabaseRestGet(`promo_codes?code=eq.${encodeURIComponent(code)}&is_active=eq.true&select=*`);
+                const data = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+                if (!data) {
+                    appliedPromo = null;
+                    fb.className = 'mt-1 d-block text-danger small';
+                    fb.textContent = 'Kode promo tidak valid atau sudah tidak aktif.';
+                } else {
+                    appliedPromo = data;
+                    fb.className = 'mt-1 d-block text-success small fw-bold';
+                    fb.textContent = `Kode ${data.code} diterapkan! Diskon ${data.discount_percent}%.`;
+                }
+            } catch (err) {
                 appliedPromo = null;
                 fb.className = 'mt-1 d-block text-danger small';
-                fb.textContent = 'Kode promo tidak valid atau sudah tidak aktif.';
-            } else {
-                appliedPromo = data;
-                fb.className = 'mt-1 d-block text-success small fw-bold';
-                fb.textContent = `Kode ${data.code} diterapkan! Diskon ${data.discount_percent}%.`;
+                fb.textContent = 'Gagal memeriksa kode promo: ' + err.message;
             }
             calculateTotals();
             updateBadges();
@@ -947,8 +1039,13 @@
 
         // METODE PEMBAYARAN & STEP CHECKOUT
         async function loadPaymentMethods() {
-            const { data } = await sb.from('payment_methods').select('*').eq('is_active', true).order('created_at', { ascending: true });
-            paymentMethods = data || [];
+            try {
+                const data = await supabaseRestGet('payment_methods?is_active=eq.true&order=created_at.asc&select=*');
+                paymentMethods = Array.isArray(data) ? data : [];
+            } catch (err) {
+                console.warn('Info payment_methods:', err.message);
+                paymentMethods = [];
+            }
         }
 
         function goToStep2() {
@@ -1053,25 +1150,38 @@
                 status: 'Menunggu Verifikasi Pembayaran'
             };
 
-            let { error } = await sb.from('orders').insert([payload]);
-            // Fallback otomatis jika kolom shipping_cost belum dibuat di tabel orders Supabase
-            if (error && error.message && error.message.includes('shipping_cost')) {
-                const fallbackPayload = { ...payload };
-                delete fallbackPayload.shipping_cost;
-                const retry = await sb.from('orders').insert([fallbackPayload]);
-                error = retry.error;
+            let insertError = null;
+            if (sb) {
+                let { error } = await sb.from('orders').insert([payload]);
+                if (error && error.message && error.message.includes('shipping_cost')) {
+                    const fallbackPayload = { ...payload };
+                    delete fallbackPayload.shipping_cost;
+                    const retry = await sb.from('orders').insert([fallbackPayload]);
+                    error = retry.error;
+                }
+                insertError = error;
+            } else {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) insertError = { message: await res.text() };
             }
 
             btn.disabled = false;
             btn.textContent = 'Sudah Bayar & Konfirmasi WA';
 
-            if (error) {
-                return alert('Gagal menyimpan pesanan: ' + error.message);
+            if (insertError) {
+                return alert('Gagal menyimpan pesanan: ' + insertError.message);
             }
 
-            // Susun pesan WhatsApp (menyertakan rincian ongkir)
-            const itemsText = cart.map(i => `- ${i.name} (${i.size}) x${i.qty} = ${formatRp(i.price * i.qty)}`).join('
-');
+            const itemsText = cart.map(i => `- ${i.name} (${i.size}) x${i.qty} = ${formatRp(i.price * i.qty)}`).join('\n');
             const waMsg = `Halo *${storeSettings.store_name}*, saya sudah melakukan pembayaran pesanan:%0A%0A` +
                 `*Kode Pesanan:* ${orderCode}%0A` +
                 `*Nama Lengkap:* ${encodeURIComponent(custName)}%0A` +
@@ -1091,11 +1201,9 @@
             if (adminWa.startsWith('0')) adminWa = '62' + adminWa.slice(1);
             const waUrl = `https://wa.me/${adminWa}?text=${waMsg}`;
 
-            // Kosongkan keranjang
             cart = [];
             saveCart();
 
-            // Tampilkan Step 3
             document.getElementById('checkoutStep2').classList.add('d-none');
             document.getElementById('checkoutStep3').classList.remove('d-none');
             document.getElementById('stepBadge2').className = 'text-muted';
@@ -1118,54 +1226,60 @@
             const area = document.getElementById('trackResultsArea');
             area.innerHTML = `<div class="text-center small text-muted">Mencari pesanan...</div>`;
 
-            const { data, error } = await sb.from('orders')
-                .select('*')
-                .or(`order_code.ilike.%${q}%,customer_phone.ilike.%${q}%`)
-                .order('created_at', { ascending: false });
+            try {
+                const encoded = encodeURIComponent(`(order_code.ilike.*${q}*,customer_phone.ilike.*${q}*)`);
+                const data = await supabaseRestGet(`orders?or=${encoded}&order=created_at.desc&select=*`);
+                if (!Array.isArray(data) || data.length === 0) {
+                    area.innerHTML = `<div class="alert alert-warning small">Pesanan tidak ditemukan. Periksa kembali kode pesanan atau nomor telepon Anda.</div>`;
+                    return;
+                }
 
-            if (error || !data || data.length === 0) {
-                area.innerHTML = `<div class="alert alert-warning small">Pesanan tidak ditemukan. Periksa kembali kode pesanan atau nomor telepon Anda.</div>`;
-                return;
-            }
-
-            area.innerHTML = data.map(o => `
-                <div class="card border p-3 mb-2">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold text-accent">${o.order_code}</span>
-                        <span class="badge bg-dark">${o.status}</span>
+                area.innerHTML = data.map(o => `
+                    <div class="card border p-3 mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-accent">${o.order_code}</span>
+                            <span class="badge bg-dark">${o.status}</span>
+                        </div>
+                        <div class="small text-muted mb-1">Penerima: ${o.customer_name} (${o.instagram_username || '-'}) • ${new Date(o.created_at).toLocaleDateString('id-ID')}</div>
+                        <div class="small fw-bold">Total: ${formatRp(o.total_amount)} (${o.payment_method_name})</div>
+                        ${o.admin_note ? `<div class="small text-info mt-1"><i class="bi bi-info-circle me-1"></i>Catatan Admin: ${o.admin_note}</div>` : ''}
                     </div>
-                    <div class="small text-muted mb-1">Penerima: ${o.customer_name} (${o.instagram_username || '-'}) • ${new Date(o.created_at).toLocaleDateString('id-ID')}</div>
-                    <div class="small fw-bold">Total: ${formatRp(o.total_amount)} (${o.payment_method_name})</div>
-                    ${o.admin_note ? `<div class="small text-info mt-1"><i class="bi bi-info-circle me-1"></i>Catatan Admin: ${o.admin_note}</div>` : ''}
-                </div>
-            `).join('');
+                `).join('');
+            } catch (err) {
+                area.innerHTML = `<div class="alert alert-danger small">Gagal mencari pesanan: ${err.message}</div>`;
+            }
         }
 
         // AUTENTIKASI PELANGGAN
         async function checkUserSession() {
-            const { data: { session } } = await sb.auth.getSession();
-            if (!session) return;
-            currentUser = session.user;
-            const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
-            currentProfile = prof;
+            if (!sb) return;
+            try {
+                const { data: { session } } = await sb.auth.getSession();
+                if (!session) return;
+                currentUser = session.user;
+                const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+                currentProfile = prof;
 
-            const navArea = document.getElementById('authNavArea');
-            navArea.innerHTML = `
-                <div class="dropdown">
-                    <button class="btn btn-dark btn-sm dropdown-toggle" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-check me-1"></i> ${prof?.full_name || 'Akun'}
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        ${(prof?.role === 'admin' || prof?.role === 'owner') ? `<li><a class="dropdown-item fw-bold text-accent" href="admin.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard Admin</a></li><li><hr class="dropdown-divider"></li>` : ''}
-                        <li><button class="dropdown-item text-danger" onclick="logoutCustomer()">Keluar</button></li>
-                    </ul>
-                </div>
-            `;
+                const navArea = document.getElementById('authNavArea');
+                navArea.innerHTML = `
+                    <div class="dropdown">
+                        <button class="btn btn-dark btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-check me-1"></i> ${prof?.full_name || 'Akun'}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            ${(prof?.role === 'admin' || prof?.role === 'owner') ? `<li><a class="dropdown-item fw-bold text-accent" href="admin.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard Admin</a></li><li><hr class="dropdown-divider"></li>` : ''}
+                            <li><button class="dropdown-item text-danger" onclick="logoutCustomer()">Keluar</button></li>
+                        </ul>
+                    </div>
+                `;
 
-            if (prof && prof.must_change_password) {
-                openAuthModal();
-                document.getElementById('authFormsWrapper').classList.add('d-none');
-                document.getElementById('forceChangePassForm').classList.remove('d-none');
+                if (prof && prof.must_change_password) {
+                    openAuthModal();
+                    document.getElementById('authFormsWrapper').classList.add('d-none');
+                    document.getElementById('forceChangePassForm').classList.remove('d-none');
+                }
+            } catch (err) {
+                console.warn('Session check skipped:', err.message);
             }
         }
 
@@ -1191,6 +1305,7 @@
 
         async function handleCustomerLogin(e) {
             e.preventDefault();
+            if (!sb) return alert('SDK autentikasi belum siap. Pastikan terhubung ke internet.');
             const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
             const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -1201,6 +1316,7 @@
 
         async function handleCustomerRegister(e) {
             e.preventDefault();
+            if (!sb) return alert('SDK autentikasi belum siap. Pastikan terhubung ke internet.');
             const full_name = document.getElementById('regName').value.trim();
             const phone = document.getElementById('regPhone').value.trim();
             const email = document.getElementById('regEmail').value.trim();
@@ -1233,7 +1349,7 @@
         }
 
         async function logoutCustomer() {
-            await sb.auth.signOut();
+            if (sb) await sb.auth.signOut();
             location.reload();
         }
     </script>
