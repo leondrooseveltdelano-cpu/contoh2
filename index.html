@@ -16,7 +16,7 @@
             --marquee-speed: 22s;
         }
         * { font-family: 'Plus Jakarta Sans', sans-serif; }
-        body { background-color: var(--bg-soft); color: #1e293b; overflow-x: hidden; }
+        body { background-color: var(--bg-soft); color: #1e293b; overflow-x: hidden; padding-bottom: 80px; }
 
         /* Infinity Marquee */
         .marquee-bar {
@@ -65,6 +65,37 @@
         }
         .text-accent { color: var(--accent-color) !important; }
         .badge-accent { background-color: var(--accent-color); color: #fff; }
+
+        /* Floating Cart Bar / Button agar selalu mudah dilirik */
+        .floating-cart-bar {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1035;
+            width: calc(100% - 28px);
+            max-width: 520px;
+            background: var(--primary-color);
+            color: #fff;
+            border-radius: 16px;
+            padding: 12px 18px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+            border: 2px solid var(--accent-color);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .floating-cart-bar:hover {
+            transform: translateX(-50%) translateY(-2px);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.35);
+        }
+        .cart-pulse {
+            animation: cartPulseAnim 0.45s ease;
+        }
+        @keyframes cartPulseAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
 
         /* Hero Section dengan Dukungan Background Gambar Kustom */
         .hero-section {
@@ -134,11 +165,12 @@
         }
         .stock-badge {
             position: absolute; bottom: 10px; left: 10px;
-            background: rgba(15, 23, 42, 0.82); color: #fff;
+            background: rgba(15, 23, 42, 0.85); color: #fff;
             font-size: 0.72rem; padding: 4px 10px; border-radius: 20px;
+            font-weight: 600;
         }
 
-        /* Mobile Collapsible Hide Bar */
+        /* Mobile Collapsible Hide Bar (Keranjang tetap terlihat di luar hide bar!) */
         @media (max-width: 767.98px) {
             .mobile-nav-collapse {
                 display: none;
@@ -179,30 +211,35 @@
                 </a>
 
                 <!-- Search Always Visible -->
-                <div class="flex-grow-1 mx-md-3 order-3 order-md-2" style="max-width: 420px; min-width: 180px;">
+                <div class="flex-grow-1 mx-md-3 order-4 order-md-2" style="max-width: 420px; min-width: 180px;">
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
                         <input type="text" id="searchInput" class="form-control bg-light border-start-0" placeholder="Cari kemeja, blazer, celana..." oninput="filterProducts()">
                     </div>
                 </div>
 
-                <!-- Mobile Hide-Bar Toggle -->
-                <button class="btn btn-outline-secondary btn-sm d-md-none order-2" type="button" onclick="toggleMobileMenu()" title="Menu">
-                    <i class="bi bi-list fs-5"></i>
-                </button>
+                <!-- Tombol Keranjang Utama: Selalu Terlihat di Header (Desktop & Mobile) -->
+                <div class="d-flex align-items-center gap-2 order-2 order-md-3">
+                    <button class="btn btn-accent btn-sm px-3 py-1.5 shadow-sm d-flex align-items-center gap-1 fw-bold" id="headerCartBtn" onclick="openCartModal()">
+                        <i class="bi bi-bag-check-fill fs-6"></i>
+                        <span>Keranjang</span>
+                        <span class="badge bg-white text-dark rounded-pill ms-1" id="cartCount">0</span>
+                    </button>
 
-                <!-- Action Buttons (Collapsible on Mobile) -->
-                <div class="mobile-nav-collapse d-md-flex align-items-center gap-2 order-4 order-md-3" id="mobileActionBar">
+                    <!-- Mobile Hide-Bar Toggle -->
+                    <button class="btn btn-outline-secondary btn-sm d-md-none" type="button" onclick="toggleMobileMenu()" title="Menu Lainnya">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                </div>
+
+                <!-- Secondary Action Buttons (Collapsible on Mobile) -->
+                <div class="mobile-nav-collapse d-md-flex align-items-center gap-2 order-5 order-md-4" id="mobileActionBar">
                     <button class="btn btn-outline-dark btn-sm position-relative" onclick="openTrackOrderModal()">
                         <i class="bi bi-truck me-1"></i> Cek Pesanan
                     </button>
                     <button class="btn btn-outline-dark btn-sm position-relative" onclick="openWishlistModal()">
                         <i class="bi bi-heart me-1"></i> Wishlist
                         <span class="badge badge-accent rounded-pill ms-1" id="wishlistCount">0</span>
-                    </button>
-                    <button class="btn btn-accent btn-sm position-relative" onclick="openCartModal()">
-                        <i class="bi bi-bag me-1"></i> Keranjang
-                        <span class="badge bg-white text-dark rounded-pill ms-1" id="cartCount">0</span>
                     </button>
                     <div id="authNavArea">
                         <button class="btn btn-dark btn-sm" onclick="openAuthModal()">
@@ -213,6 +250,24 @@
             </div>
         </div>
     </nav>
+
+    <!-- Floating Quick-Cart Bar (Muncul otomatis saat keranjang terisi agar pelanggan langsung tahu posisi keranjang & checkout) -->
+    <div id="floatingCartBar" class="floating-cart-bar d-none" onclick="openCartModal()">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <div class="bg-white text-dark rounded-3 d-flex align-items-center justify-content-center fw-bold" style="width:36px;height:36px;">
+                    <i class="bi bi-bag-heart-fill text-accent fs-5"></i>
+                </div>
+                <div>
+                    <div class="small fw-bold lh-1"><span id="floatingCartQty">0</span> Produk di Keranjang</div>
+                    <div class="fw-extrabold text-warning" style="font-size:0.9rem;" id="floatingCartTotal">Rp 0</div>
+                </div>
+            </div>
+            <span class="btn btn-accent btn-sm px-3 fw-bold">
+                Lihat & Checkout <i class="bi bi-arrow-right ms-1"></i>
+            </span>
+        </div>
+    </div>
 
     <!-- Main Container -->
     <main class="container my-4">
@@ -240,7 +295,7 @@
             <div class="d-flex align-items-center gap-2">
                 <div class="form-check form-switch mb-0">
                     <input class="form-check-input" type="checkbox" id="inStockOnly" onchange="filterProducts()">
-                    <label class="form-check-label small fw-medium" for="inStockOnly">Stok Tersedia Saja</label>
+                    <label class="form-check-label small fw-medium" for="inStockOnly">Stock Tersedia Saja</label>
                 </div>
                 <select class="form-select form-select-sm" style="width: auto;" id="sortSelect" onchange="filterProducts()">
                     <option value="newest">Terbaru</option>
@@ -314,19 +369,23 @@
                             <small id="promoFeedback" class="mt-1 d-block"></small>
                         </div>
 
-                        <!-- Ringkasan Harga -->
+                        <!-- Ringkasan Harga + Ongkir -->
                         <div class="border rounded-3 p-3 mb-3 bg-white">
                             <div class="d-flex justify-content-between small mb-1">
-                                <span>Subtotal</span>
+                                <span>Subtotal Produk</span>
                                 <span id="summarySubtotal">Rp 0</span>
                             </div>
                             <div class="d-flex justify-content-between small text-success mb-1">
                                 <span>Diskon Promo</span>
                                 <span id="summaryDiscount">- Rp 0</span>
                             </div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Ongkos Kirim (Ongkir)</span>
+                                <span id="summaryShipping">Rp 23.000</span>
+                            </div>
                             <hr class="my-2">
                             <div class="d-flex justify-content-between fw-bold fs-6">
-                                <span>Total Pembayaran</span>
+                                <span>Total Pembayaran (Termasuk Ongkir)</span>
                                 <span class="text-accent" id="summaryTotal">Rp 0</span>
                             </div>
                         </div>
@@ -367,7 +426,7 @@
                     <!-- STEP 2: Pilih Metode Pembayaran (QRIS / E-Wallet / Bank) -->
                     <div id="checkoutStep2" class="d-none">
                         <div class="alert alert-info py-2 small">
-                            <i class="bi bi-shield-check me-1"></i> Pilih metode pembayaran non-tunai (QRIS, E-Wallet, atau Transfer Bank).
+                            <i class="bi bi-shield-check me-1"></i> Pilih metode pembayaran non-tunai (QRIS, E-Wallet, atau Transfer Bank). Total sudah termasuk ongkir.
                         </div>
                         <div id="paymentMethodsContainer" class="d-flex flex-column gap-2 mb-3"></div>
                         <div id="selectedPaymentDetail" class="card border-dark p-3 mb-3 d-none bg-light"></div>
@@ -503,7 +562,7 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_OlZ9XZFvOEBkwCb4cpR3vw_R6YWUCo4';
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // STATE APLIKASI
+        // STATE APLIKASI (Default Ongkir = 23000)
         let storeSettings = {
             store_name: 'AURELIA FASHION STUDIO',
             store_tagline: 'Koleksi Fashion Modern & Elegan Setiap Hari',
@@ -516,7 +575,8 @@
             hero_title: 'Gaya Minimalis, Kesan Maksimal',
             hero_subtitle: 'Temukan pilihan busana kasual hingga formal dengan bahan premium.',
             hero_bg_url: '',
-            hero_overlay_opacity: 55
+            hero_overlay_opacity: 55,
+            shipping_cost: 23000
         };
         let allProducts = [];
         let paymentMethods = [];
@@ -530,10 +590,16 @@
 
         const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 
+        function getShippingCost() {
+            const val = storeSettings.shipping_cost;
+            return (val === null || val === undefined || val === '') ? 23000 : Number(val);
+        }
+
         // INISIALISASI
         document.addEventListener('DOMContentLoaded', async () => {
             updateBadges();
             await loadStoreSettings();
+            updateBadges();
             await loadProducts();
             await loadPaymentMethods();
             await checkUserSession();
@@ -543,7 +609,7 @@
             document.getElementById('mobileActionBar').classList.toggle('show');
         }
 
-        // LOAD PENGATURAN TOKO, TEMA & BACKGROUND HERO
+        // LOAD PENGATURAN TOKO, TEMA, BACKGROUND HERO & ONGKIR
         async function loadStoreSettings() {
             const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
             if (data) {
@@ -604,7 +670,7 @@
             const cats = ['Semua', ...new Set(allProducts.map(p => (p.category || '').trim()).filter(Boolean))];
             const container = document.getElementById('categoryButtons');
             container.innerHTML = cats.map(c => `
-                <button class="btn btn-sm ${c === activeCategory ? 'btn-dark active' : 'btn-outline-dark'}" onclick="setCategory('${c.replace(/'/g, "\\'")}', this)">${c}</button>
+                <button class="btn btn-sm ${c === activeCategory ? 'btn-dark active' : 'btn-outline-dark'}" onclick="setCategory('${c.replace(/'/g, "\'")}', this)">${c}</button>
             `).join('');
         }
 
@@ -651,7 +717,7 @@
                             <button class="wishlist-btn" onclick="toggleWishlist('${p.id}')" title="Simpan ke Wishlist">
                                 <i class="bi ${isWish ? 'bi-heart-fill text-danger' : 'bi-heart'}"></i>
                             </button>
-                            <span class="stock-badge">${p.stock > 0 ? 'Stok: ' + p.stock : 'Habis'}</span>
+                            <span class="stock-badge">${p.stock > 0 ? 'Stock Tersedia: ' + p.stock : 'Stock Habis'}</span>
                         </div>
                         <div class="p-3 d-flex flex-column flex-grow-1">
                             <span class="text-muted small mb-1">${p.category}</span>
@@ -690,10 +756,10 @@
                                 ${sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
                             </select>
                         </div>
-                        <div class="small text-muted mb-3">Tersedia: <strong>${p.stock} pcs</strong></div>
+                        <div class="small text-muted mb-3">Stock Tersedia: <strong>${p.stock} pcs</strong></div>
                         <div class="mt-auto d-flex gap-2">
                             <button class="btn btn-accent flex-grow-1" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}')">
-                                <i class="bi bi-bag-plus me-1"></i> ${p.stock > 0 ? 'Tambah ke Keranjang' : 'Stok Habis'}
+                                <i class="bi bi-bag-plus me-1"></i> ${p.stock > 0 ? 'Tambah ke Keranjang' : 'Stock Habis'}
                             </button>
                             ${p.example_url ? `<a href="${p.example_url}" target="_blank" class="btn btn-outline-dark">Lihat Contoh</a>` : ''}
                         </div>
@@ -761,6 +827,13 @@
                 });
             }
             saveCart();
+            // Animasi highlight pada tombol keranjang di header
+            const headerBtn = document.getElementById('headerCartBtn');
+            if (headerBtn) {
+                headerBtn.classList.remove('cart-pulse');
+                void headerBtn.offsetWidth;
+                headerBtn.classList.add('cart-pulse');
+            }
             bootstrap.Modal.getInstance(document.getElementById('productDetailModal'))?.hide();
             openCartModal();
         }
@@ -774,6 +847,18 @@
             document.getElementById('wishlistCount').textContent = wishlist.length;
             const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
             document.getElementById('cartCount').textContent = totalQty;
+
+            const floatingBar = document.getElementById('floatingCartBar');
+            if (floatingBar) {
+                if (totalQty > 0) {
+                    const { total } = calculateTotals();
+                    document.getElementById('floatingCartQty').textContent = totalQty;
+                    document.getElementById('floatingCartTotal').textContent = formatRp(total) + ' (Sudah termasuk ongkir)';
+                    floatingBar.classList.remove('d-none');
+                } else {
+                    floatingBar.classList.add('d-none');
+                }
+            }
         }
 
         function updateCartQty(key, delta) {
@@ -803,9 +888,12 @@
             } else {
                 container.innerHTML = cart.map(item => `
                     <div class="d-flex align-items-center justify-content-between border-bottom py-2">
-                        <div>
-                            <div class="fw-bold small">${item.name}</div>
-                            <div class="text-muted" style="font-size:0.75rem;">Ukuran: ${item.size} • ${formatRp(item.price)}</div>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="${item.image_url || 'https://placehold.co/80'}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;">
+                            <div>
+                                <div class="fw-bold small">${item.name}</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Ukuran: ${item.size} • ${formatRp(item.price)}</div>
+                            </div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="updateCartQty('${item.key}', -1)">-</button>
@@ -816,17 +904,26 @@
                 `).join('');
             }
             calculateTotals();
+            updateBadges();
         }
 
         function calculateTotals() {
             const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
             const discount = appliedPromo ? Math.round(subtotal * (appliedPromo.discount_percent / 100)) : 0;
-            const total = Math.max(0, subtotal - discount);
+            const shipping = cart.length > 0 ? getShippingCost() : 0;
+            const total = Math.max(0, subtotal - discount) + shipping;
 
-            document.getElementById('summarySubtotal').textContent = formatRp(subtotal);
-            document.getElementById('summaryDiscount').textContent = `- ${formatRp(discount)}`;
-            document.getElementById('summaryTotal').textContent = formatRp(total);
-            return { subtotal, discount, total };
+            const subEl = document.getElementById('summarySubtotal');
+            const discEl = document.getElementById('summaryDiscount');
+            const shipEl = document.getElementById('summaryShipping');
+            const totEl = document.getElementById('summaryTotal');
+
+            if (subEl) subEl.textContent = formatRp(subtotal);
+            if (discEl) discEl.textContent = `- ${formatRp(discount)}`;
+            if (shipEl) shipEl.textContent = formatRp(shipping);
+            if (totEl) totEl.textContent = formatRp(total);
+
+            return { subtotal, discount, shipping, total };
         }
 
         async function applyPromoCode() {
@@ -845,6 +942,7 @@
                 fb.textContent = `Kode ${data.code} diterapkan! Diskon ${data.discount_percent}%.`;
             }
             calculateTotals();
+            updateBadges();
         }
 
         // METODE PEMBAYARAN & STEP CHECKOUT
@@ -908,11 +1006,12 @@
         function selectPaymentMethod(id) {
             selectedPayment = paymentMethods.find(p => p.id === id);
             if (!selectedPayment) return;
-            const { total } = calculateTotals();
+            const { subtotal, discount, shipping, total } = calculateTotals();
             const box = document.getElementById('selectedPaymentDetail');
             box.classList.remove('d-none');
             box.innerHTML = `
                 <h6 class="fw-bold mb-1">${selectedPayment.provider_name}</h6>
+                <div class="small text-muted">Subtotal: ${formatRp(subtotal)} ${discount > 0 ? `• Diskon: -${formatRp(discount)}` : ''} • Ongkir: ${formatRp(shipping)}</div>
                 <div class="small mb-2">Total Transfer: <strong class="text-accent fs-6">${formatRp(total)}</strong></div>
                 ${selectedPayment.account_number ? `<div class="small">Nomor Rekening / Tujuan: <strong>${selectedPayment.account_number}</strong> (a.n. ${selectedPayment.account_holder || '-'})</div>` : ''}
                 ${selectedPayment.qris_image_url ? `<div class="text-center my-2"><img src="${selectedPayment.qris_image_url}" alt="QRIS" class="img-fluid rounded border" style="max-height:240px;"></div>` : ''}
@@ -926,7 +1025,7 @@
             btn.disabled = true;
             btn.textContent = 'Memproses Pesanan...';
 
-            const { subtotal, discount, total } = calculateTotals();
+            const { subtotal, discount, shipping, total } = calculateTotals();
             const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
             const custName = document.getElementById('custName').value.trim();
             const custPhone = document.getElementById('custPhone').value.trim();
@@ -946,6 +1045,7 @@
                 items: cart,
                 subtotal,
                 discount_amount: discount,
+                shipping_cost: shipping,
                 promo_code: appliedPromo ? appliedPromo.code : '',
                 total_amount: total,
                 payment_method_name: selectedPayment.provider_name,
@@ -953,7 +1053,15 @@
                 status: 'Menunggu Verifikasi Pembayaran'
             };
 
-            const { error } = await sb.from('orders').insert([payload]);
+            let { error } = await sb.from('orders').insert([payload]);
+            // Fallback otomatis jika kolom shipping_cost belum dibuat di tabel orders Supabase
+            if (error && error.message && error.message.includes('shipping_cost')) {
+                const fallbackPayload = { ...payload };
+                delete fallbackPayload.shipping_cost;
+                const retry = await sb.from('orders').insert([fallbackPayload]);
+                error = retry.error;
+            }
+
             btn.disabled = false;
             btn.textContent = 'Sudah Bayar & Konfirmasi WA';
 
@@ -961,8 +1069,9 @@
                 return alert('Gagal menyimpan pesanan: ' + error.message);
             }
 
-            // Susun pesan WhatsApp
-            const itemsText = cart.map(i => `- ${i.name} (${i.size}) x${i.qty} = ${formatRp(i.price * i.qty)}`).join('\n');
+            // Susun pesan WhatsApp (menyertakan rincian ongkir)
+            const itemsText = cart.map(i => `- ${i.name} (${i.size}) x${i.qty} = ${formatRp(i.price * i.qty)}`).join('
+');
             const waMsg = `Halo *${storeSettings.store_name}*, saya sudah melakukan pembayaran pesanan:%0A%0A` +
                 `*Kode Pesanan:* ${orderCode}%0A` +
                 `*Nama Lengkap:* ${encodeURIComponent(custName)}%0A` +
@@ -971,6 +1080,9 @@
                 `*Instagram:* ${encodeURIComponent(custInstagram)}%0A` +
                 `*Alamat Lengkap:* ${encodeURIComponent(custAddress)}%0A%0A` +
                 `*Detail Produk:*%0A${encodeURIComponent(itemsText)}%0A%0A` +
+                `*Subtotal:* ${encodeURIComponent(formatRp(subtotal))}%0A` +
+                (discount > 0 ? `*Diskon Promo:* -${encodeURIComponent(formatRp(discount))}%0A` : '') +
+                `*Ongkos Kirim:* ${encodeURIComponent(formatRp(shipping))}%0A` +
                 `*Metode Bayar:* ${encodeURIComponent(selectedPayment.provider_name)}%0A` +
                 `*Total Bayar:* ${encodeURIComponent(formatRp(total))}%0A%0A` +
                 `Mohon segera diproses. Terima kasih!`;
