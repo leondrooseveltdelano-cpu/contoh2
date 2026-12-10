@@ -204,7 +204,7 @@
                     </a>
                 </div>
 
-                <a class="nav-link" onclick="switchPanel('payments', this)"><i class="bi bi-credit-card"></i> Pembayaran, Ongkir & Promo</a>
+                <a class="nav-link" onclick="switchPanel('payments', this)"><i class="bi bi-credit-card"></i> Pembayaran & Promo</a>
                 <a class="nav-link" onclick="switchPanel('appearance', this)"><i class="bi bi-palette"></i> Tema & Konten Web</a>
                 <a class="nav-link d-none" id="ownerMenuLink" onclick="switchPanel('customers', this)"><i class="bi bi-people-fill"></i> Akun Pelanggan (Owner)</a>
             </nav>
@@ -331,7 +331,7 @@
                     </div>
                 </div>
 
-                <!-- PANEL 3: PEMBAYARAN, ONGKIR & KODE PROMO -->
+                <!-- PANEL 3: PEMBAYARAN & KODE PROMO -->
                 <div id="panel-payments" class="admin-panel d-none">
                     <div class="row g-3">
                         <div class="col-lg-7">
@@ -378,26 +378,6 @@
                         </div>
 
                         <div class="col-lg-5">
-                            <!-- PENGATURAN ONGKOS KIRIM (ONGKIR) -->
-                            <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
-                                <h6 class="fw-bold mb-1"><i class="bi bi-truck me-1"></i> Pengaturan Ongkos Kirim (Ongkir)</h6>
-                                <p class="small text-muted mb-2">Otomatis ditambahkan ke total checkout pelanggan (Default: Rp 23.000).</p>
-                                <form onsubmit="saveShippingCost(event)" class="row g-2">
-                                    <div class="col-12">
-                                        <label class="form-label small fw-bold">Tarif Ongkir Flat (Rp)</label>
-                                        <div class="input-group input-group-sm">
-                                            <span class="input-group-text">Rp</span>
-                                            <input type="number" id="setShippingCost" class="form-control" value="23000" min="0" step="500" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 d-flex gap-2">
-                                        <button type="submit" class="btn btn-dark btn-sm flex-grow-1" id="btnSaveShipping">Simpan Ongkir</button>
-                                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('setShippingCost').value = 23000;">Reset 23rb</button>
-                                    </div>
-                                </form>
-                            </div>
-
-                            <!-- KODE PROMO -->
                             <div class="card border-0 shadow-sm rounded-4 p-3">
                                 <h6 class="fw-bold mb-3">Kode Promo Diskon</h6>
                                 <form onsubmit="savePromoCode(event)" class="row g-2 mb-3">
@@ -433,6 +413,11 @@
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Nomor WhatsApp Admin (Format: 628...)</label>
                                 <input type="text" id="setWhatsapp" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Ongkir Default (Rp)</label>
+                                <input type="number" id="setShippingFee" class="form-control form-control-sm" min="0" step="1000" value="23000" required>
+                                <small class="text-muted">Ongkir ini otomatis ditambahkan ke total checkout pelanggan.</small>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Logo Toko (Otomatis Ekstrak Warna Tema)</label>
@@ -652,9 +637,6 @@
             }
             tbody.innerHTML = data.map(o => {
                 const itemsHtml = (o.items || []).map(i => `<div>• ${i.name} (${i.size}) x${i.qty}</div>`).join('');
-                const shipInfo = o.shipping_cost !== undefined && o.shipping_cost !== null
-                    ? `<div class="text-muted" style="font-size:0.72rem;">Ongkir: ${formatRp(o.shipping_cost)}</div>`
-                    : '';
                 return `
                 <tr>
                     <td>
@@ -671,7 +653,6 @@
                     <td>${itemsHtml}</td>
                     <td>
                         <div class="fw-bold">${formatRp(o.total_amount)}</div>
-                        ${shipInfo}
                         <span class="badge bg-secondary">${o.payment_method_name}</span>
                     </td>
                     <td>
@@ -744,7 +725,7 @@
             `;
             subHtml += categories.map(c => {
                 const active = selectedAdminCategory.toLowerCase() === c.name.toLowerCase();
-                const safeCat = c.name.replace(/'/g, "\'");
+                const safeCat = c.name.replace(/'/g, "\\'");
                 return `
                     <a class="sidebar-sublink ${active ? 'active' : ''}" onclick="openProductCategoryFromMenu('${safeCat}')">
                         <span>• ${c.name}</span>
@@ -764,7 +745,7 @@
                 let pillsHtml = `<button type="button" class="btn btn-sm py-0 px-2 ${isAllActive ? 'btn-dark' : 'btn-outline-secondary'}" onclick="selectProductCategoryFilter('Semua')">Semua (${adminProducts.length})</button>`;
                 pillsHtml += categories.map(c => {
                     const active = selectedAdminCategory.toLowerCase() === c.name.toLowerCase();
-                    const safeCat = c.name.replace(/'/g, "\'");
+                    const safeCat = c.name.replace(/'/g, "\\'");
                     return `<button type="button" class="btn btn-sm py-0 px-2 ${active ? 'btn-dark' : 'btn-outline-secondary'}" onclick="selectProductCategoryFilter('${safeCat}')">${c.name} (${c.count})</button>`;
                 }).join('');
                 pills.innerHTML = pillsHtml;
@@ -897,7 +878,7 @@
             await loadAdminProducts();
         }
 
-        // 3. KELOLA PEMBAYARAN, ONGKIR & PROMO
+        // 3. KELOLA PEMBAYARAN & PROMO
         async function loadAdminPaymentsAndPromos() {
             const { data: pms } = await sb.from('payment_methods').select('*').order('created_at', { ascending: true });
             document.getElementById('adminPaymentsList').innerHTML = (pms || []).map(pm => `
@@ -917,33 +898,6 @@
                     <button class="btn btn-outline-danger btn-sm" onclick="deletePromo('${pr.id}')"><i class="bi bi-trash"></i></button>
                 </div>
             `).join('');
-        }
-
-        async function saveShippingCost(e) {
-            e.preventDefault();
-            const btn = document.getElementById('btnSaveShipping');
-            btn.disabled = true;
-            btn.textContent = 'Menyimpan...';
-            try {
-                const shipping_cost = Math.max(0, Number(document.getElementById('setShippingCost').value ?? 23000));
-                const { error } = await sb.from('store_settings').update({
-                    shipping_cost,
-                    updated_at: new Date().toISOString()
-                }).eq('id', 1);
-
-                if (error) {
-                    if (error.message && error.message.includes('shipping_cost')) {
-                        throw new Error('Kolom shipping_cost belum ada di tabel store_settings. Jalankan SQL ALTER TABLE pada file setup.sql di Supabase SQL Editor.');
-                    }
-                    throw error;
-                }
-                alert('Tarif ongkir berhasil diperbarui menjadi ' + formatRp(shipping_cost) + '!');
-            } catch (err) {
-                alert('Gagal menyimpan ongkir: ' + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Simpan Ongkir';
-            }
         }
 
         async function savePaymentMethod(e) {
@@ -999,6 +953,7 @@
             document.getElementById('setStoreName').value = data.store_name || '';
             document.getElementById('setStoreTagline').value = data.store_tagline || '';
             document.getElementById('setWhatsapp').value = data.whatsapp_number || '';
+            document.getElementById('setShippingFee').value = Number(data.shipping_fee ?? 23000);
             document.getElementById('setLogoUrl').value = data.logo_url || '';
             document.getElementById('setPrimaryColor').value = data.primary_color || '#1f2937';
             document.getElementById('setAccentColor').value = data.accent_color || '#be185d';
@@ -1007,7 +962,6 @@
             document.getElementById('setHeroTitle').value = data.hero_title || '';
             document.getElementById('setHeroSubtitle').value = data.hero_subtitle || '';
             document.getElementById('setHeroBgUrl').value = data.hero_bg_url || '';
-            document.getElementById('setShippingCost').value = (data.shipping_cost !== null && data.shipping_cost !== undefined) ? data.shipping_cost : 23000;
             const op = data.hero_overlay_opacity ?? 55;
             document.getElementById('setHeroOverlayOpacity').value = op;
             document.getElementById('overlayOpacityVal').textContent = op;
@@ -1105,6 +1059,7 @@
                     store_name: document.getElementById('setStoreName').value.trim(),
                     store_tagline: document.getElementById('setStoreTagline').value.trim(),
                     whatsapp_number: document.getElementById('setWhatsapp').value.trim(),
+                    shipping_fee: Math.max(0, Number(document.getElementById('setShippingFee').value) || 0),
                     logo_url: logoUrl,
                     primary_color: document.getElementById('setPrimaryColor').value,
                     accent_color: document.getElementById('setAccentColor').value,
@@ -1119,12 +1074,13 @@
 
                 const { error } = await sb.from('store_settings').update(payload).eq('id', 1);
                 if (error) {
+                    // Fallback jika kolom hero_bg_url belum ditambahkan ke tabel store_settings
                     if (error.message && error.message.includes('hero_bg_url')) {
                         throw new Error('Kolom hero_bg_url belum ada di tabel store_settings. Jalankan SQL ALTER TABLE pada file setup.sql di Supabase SQL Editor.');
                     }
                     throw error;
                 }
-                alert('Pengaturan tampilan, background banner & konten website berhasil disimpan!');
+                alert('Pengaturan toko, ongkir, background banner & konten website berhasil disimpan!');
             } catch (err) {
                 alert('Gagal menyimpan pengaturan: ' + err.message);
             } finally {
@@ -1179,9 +1135,7 @@
             if (error) {
                 return alert('Gagal mereset password: ' + error.message);
             }
-            alert(`Password berhasil direset!
-Password sementara baru: ${tempPass}
-Pelanggan akan diminta membuat password baru saat login berikutnya.`);
+            alert(`Password berhasil direset!\nPassword sementara baru: ${tempPass}\nPelanggan akan diminta membuat password baru saat login berikutnya.`);
             await loadCustomersForOwner();
         }
     </script>
